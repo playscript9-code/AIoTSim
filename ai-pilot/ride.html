@@ -77,7 +77,7 @@ select{font:inherit;padding:6px 8px;border-radius:10px;border:2px solid var(--in
   </div>
   <section class="box how" aria-labelledby="howT">
    <h2 id="howT" style="background:var(--mint)">이 화면은 어떻게 시뮬레이터를 움직일까?</h2>
-   <p>화면은 웹 3D 기술(<b>WebGL</b>, Three.js)로 그린 실제 3D 코스예요. 화면 속 코스터가 <b>오르막</b>이면 좌석 앞쪽(A)이 올라가고, <b>내리막</b>이면 앞쪽이 내려가요. <b>오른쪽 커브</b>에서는 오른쪽(C)이 내려가고 왼쪽(B)이 올라가서 몸이 커브 안쪽으로 기울어요.</p>
+   <p>화면은 웹 3D 기술(<b>WebGL</b>, Three.js)로 그린 3D 코스예요. 화면 속 코스터가 <b>오르막</b>이면 좌석 앞쪽(A)이 올라가고, <b>내리막</b>이면 앞쪽이 내려가요. <b>오른쪽 커브</b>에서는 오른쪽(C)이 내려가고 왼쪽(B)이 올라가서 몸이 커브 안쪽으로 기울어요.</p>
    <p>이 페이지가 0.1초마다 <code>M,A,B,C,모드</code> 명령을 USB로 보내고, UNO의 <b>RideController</b>가 받아서 서보 3개를 <b>1도씩 부드럽게</b> 따라가게 움직입니다. 낙하와 언덕에서는 네오픽셀이 초록으로 바뀌고 부저가 울려요.</p>
   </section>
  </main>
@@ -183,8 +183,9 @@ function build3D(){
  if(!ok)return null;
  const T=T3,V=T.Vector3;
  const renderer=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;
- const scene=new T.Scene();scene.fog=new T.Fog('#f7ecf6',90,1100);
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+ const scene=new T.Scene();scene.fog=new T.Fog('#dcedf9',120,1300);
+ {const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(new T.RoomEnvironment(),.04).texture;scene.environmentIntensity=.55;pm.dispose();} // 금속이 반짝이도록 주변 반사광
  const cam=new T.PerspectiveCamera(70,16/10,0.05,4000);scene.add(cam);
  const g={renderer,scene,cam,UP:new V(0,1,0),_a:new V(),_b:new V(),_c:new V(),_d:new V(),m4:new T.Matrix4(),dummy:new T.Object3D()};R3=g;
 
@@ -198,65 +199,64 @@ function build3D(){
 
  // 하늘(위는 하늘색, 아래는 분홍빛), 해, 조명
  const sky=new T.Mesh(new T.SphereGeometry(3000,32,16),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,
-  uniforms:{top:{value:new T.Color('#9fd3ff')},mid:{value:new T.Color('#d7ecff')},bot:{value:new T.Color('#ffe3ef')}},
+  uniforms:{top:{value:new T.Color('#8cc8f2')},mid:{value:new T.Color('#bfe0f8')},bot:{value:new T.Color('#eaf5fd')}},
   vertexShader:'varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-  fragmentShader:'uniform vec3 top;uniform vec3 mid;uniform vec3 bot;varying vec3 vP;void main(){float h=vP.y;vec3 c=h>0.15?mix(mid,top,smoothstep(0.15,0.7,h)):mix(bot,mid,smoothstep(-0.05,0.15,h));gl_FragColor=vec4(c,1.0);}'}));
+  fragmentShader:'uniform vec3 top;uniform vec3 mid;uniform vec3 bot;varying vec3 vP;void main(){float h=vP.y;vec3 c=h>0.15?mix(mid,top,smoothstep(0.15,0.7,h)):mix(bot,mid,smoothstep(-0.05,0.15,h));gl_FragColor=vec4(c,1.0);\n#include <colorspace_fragment>\n}'}));
  scene.add(sky);sky.renderOrder=-1;g.sky=sky;
  const sunDir=new V(.55,.62,-.56).normalize();
- const sunDisc=new T.Mesh(new T.SphereGeometry(70,24,12),new T.MeshBasicMaterial({color:'#fff3a6',fog:false}));scene.add(sunDisc);g.sunDisc=sunDisc;
- scene.add(new T.HemisphereLight('#e4f3ff','#bfe8d4',1.35));
- const sun=new T.DirectionalLight('#fff2dc',2.0);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+ const sunDisc=new T.Mesh(new T.SphereGeometry(70,24,12),new T.MeshBasicMaterial({color:'#fff8d0',fog:false}));scene.add(sunDisc);g.sunDisc=sunDisc;
+ scene.add(new T.HemisphereLight('#cfe7ff','#4f8a3c',1.0));
+ const sun=new T.DirectionalLight('#fff4e0',3.0);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
  Object.assign(sun.shadow.camera,{left:-70,right:70,top:70,bottom:-70,near:1,far:700});sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.04;
  scene.add(sun,sun.target);g.sun=sun;g.sunDir=sunDir;
 
  // 땅: 잔디 무늬가 지나가야 속도가 느껴져요
- const gc=document.createElement('canvas');gc.width=gc.height=256;const gx=gc.getContext('2d');gx.fillStyle='#c4eedb';gx.fillRect(0,0,256,256);
- for(let i=0;i<1400;i++){gx.fillStyle=['#b3e6cd','#d3f5e5','#a9dfc4','#e0f7ec'][i%4];gx.fillRect(rnd()*256,rnd()*256,2+rnd()*5,2+rnd()*5);}
+ const gc=document.createElement('canvas');gc.width=gc.height=256;const gx=gc.getContext('2d');gx.fillStyle='#4caf3a';gx.fillRect(0,0,256,256);
+ for(let i=0;i<1400;i++){gx.fillStyle=['#3f9a30','#5cc045','#378a2a','#6bcf4f'][i%4];gx.fillRect(rnd()*256,rnd()*256,2+rnd()*5,2+rnd()*5);}
  const gt=new T.CanvasTexture(gc);gt.colorSpace=T.SRGBColorSpace;gt.wrapS=gt.wrapT=T.RepeatWrapping;gt.repeat.set(500,500);gt.anisotropy=8;
  const ground=new T.Mesh(new T.PlaneGeometry(8000,8000),mat('#ffffff',{map:gt,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=groundY;ground.receiveShadow=true;scene.add(ground);
 
  // 레일 2줄 + 아래 굵은 등뼈 파이프
  const railCurve=(off,up)=>new T.CatmullRomCurve3(F.map(f=>f.p.clone().addScaledVector(f.r,off).addScaledVector(f.u,up)));
- const railMat=mat('#6f5fe0',{metalness:.5,roughness:.35});
+ const railMat=mat('#8a5a2e',{metalness:.05,roughness:.55});
  for(const sd of[-1,1]){const m=new T.Mesh(new T.TubeGeometry(railCurve(sd*.6,0),M,.075,8,false),railMat);m.castShadow=true;scene.add(m);}
- const spine=new T.Mesh(new T.TubeGeometry(railCurve(0,-.45),M,.17,10,false),mat('#9a8ff5',{metalness:.3,roughness:.45}));spine.castShadow=true;scene.add(spine);
+ const spine=new T.Mesh(new T.TubeGeometry(railCurve(0,-.45),M,.17,10,false),mat('#6e4523',{metalness:.05,roughness:.6}));spine.castShadow=true;scene.add(spine);
 
  const place=(im,i,f,off,up,sx=1,sy=1,sz=1,color)=>{const d=g.dummy;g.m4.makeBasis(f.r,f.u,R3._c.copy(f.t).negate());d.quaternion.setFromRotationMatrix(g.m4);
   d.position.copy(f.p).addScaledVector(f.r,off).addScaledVector(f.u,up);d.scale.set(sx,sy,sz);d.updateMatrix();im.setMatrixAt(i,d.matrix);if(color)im.setColorAt(i,R3._col.set(color));};
  g._col=new T.Color();
  // 침목(색: 리프트 분홍, 브레이크 주황) + 등뼈 연결대
- const ties=new T.InstancedMesh(new T.BoxGeometry(1.5,.09,.16),mat('#ffffff'),M+1);ties.castShadow=true;
- const links=new T.InstancedMesh(new T.BoxGeometry(.1,1,.1),mat('#9a8ff5'),Math.ceil((M+1)/3));let li=0;
- for(let k=0;k<=M;k++){const kd=kindAt(k);place(ties,k,F[k],0,-.09,1,1,1,kd==='lift'?'#ff9fc2':kd==='brake'?'#ffb35c':kd==='station'?'#fff0a8':'#ffd0e1');
+ const ties=new T.InstancedMesh(new T.BoxGeometry(1.5,.09,.16),mat('#ffffff',{roughness:.75}),M+1);ties.castShadow=true;
+ const links=new T.InstancedMesh(new T.BoxGeometry(.1,1,.1),mat('#6e4523',{roughness:.7}),Math.ceil((M+1)/3));let li=0;
+ for(let k=0;k<=M;k++){const kd=kindAt(k);place(ties,k,F[k],0,-.09,1,1,1,kd==='lift'?'#5a3a1e':kd==='brake'?'#ff8a00':kd==='station'?'#c9965f':'#b07a45');
   if(k%3===0)place(links,li++,F[k],0,-.27,1,.32,1);}
  scene.add(ties,links);
 
  // 리프트 체인, 브레이크 핀
  const ranges=kind=>{const out=[];let a=-1;for(let k=0;k<=M+1;k++){const on=k<=M&&kindAt(k)===kind;if(on&&a<0)a=k;if(!on&&a>=0){out.push([a,k-1]);a=-1;}}return out;};
- for(const [a,b] of ranges('lift')){const c=new T.CatmullRomCurve3(F.slice(a,b+1).map(f=>f.p.clone().addScaledVector(f.u,.03)));scene.add(new T.Mesh(new T.TubeGeometry(c,(b-a)*2,.05,6,false),mat('#3b3557',{metalness:.6,roughness:.4})));}
- {const br=ranges('brake'),cnt=br.reduce((s,[a,b])=>s+b-a+1,0),fins=new T.InstancedMesh(new T.BoxGeometry(.05,.22,.7),mat('#ff9a3d',{metalness:.4}),cnt);let i=0;
+ for(const [a,b] of ranges('lift')){const c=new T.CatmullRomCurve3(F.slice(a,b+1).map(f=>f.p.clone().addScaledVector(f.u,.03)));scene.add(new T.Mesh(new T.TubeGeometry(c,(b-a)*2,.05,6,false),mat('#1c1c1c',{metalness:.6,roughness:.4})));}
+ {const br=ranges('brake'),cnt=br.reduce((s,[a,b])=>s+b-a+1,0),fins=new T.InstancedMesh(new T.BoxGeometry(.05,.22,.7),mat('#ff8a00',{metalness:.5,roughness:.3}),cnt);let i=0;
   for(const [a,b] of br)for(let k=a;k<=b;k++)place(fins,i++,F[k],0,.02);scene.add(fins);}
 
  // 기둥: 5 m마다 등뼈에서 땅까지
  {const cols=[];for(let i=0;i<N;i+=5){const f=frameAt(i,{});const top=f.p.clone().addScaledVector(f.u,-.45);if(top.y-groundY>1.2)cols.push(top);}
-  const im=new T.InstancedMesh(new T.CylinderGeometry(.16,.22,1,8),mat('#c9c0f2',{roughness:.6}),cols.length*2);im.castShadow=true;im.receiveShadow=true;const d=g.dummy;d.quaternion.identity();
+  const im=new T.InstancedMesh(new T.CylinderGeometry(.16,.22,1,8),mat('#a8774a',{roughness:.7}),cols.length*2);im.castShadow=true;im.receiveShadow=true;const d=g.dummy;d.quaternion.identity();
   cols.forEach((t,i)=>{const h=t.y-groundY;d.position.set(t.x,groundY+h/2,t.z);d.scale.set(1,h,1);d.updateMatrix();im.setMatrixAt(i*2,d.matrix);
    d.position.set(t.x,groundY+.2,t.z);d.scale.set(3.2,.4,3.2);d.updateMatrix();im.setMatrixAt(i*2+1,d.matrix);});scene.add(im);}
 
  // 승강장(출발·도착)
  for(const [a,b] of ranges('station')){const fa=F[a],fb=F[b],mid=F[Math.round((a+b)/2)],len=fa.p.distanceTo(fb.p)+2;
   const grp=new T.Group();g.m4.makeBasis(mid.r,mid.u,R3._c.copy(mid.t).negate());grp.quaternion.setFromRotationMatrix(g.m4);grp.position.copy(mid.p);
-  const box=(w,h,dp,x,y,col)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,dp),mat(col,{emissive:col,emissiveIntensity:.35}));m.position.set(x,y,0);m.castShadow=m.receiveShadow=true;grp.add(m);return m;};
-  box(3,.9,len,2.4,-.6,'#fff0a8');box(.12,1.1,len,1.05,.45,'#ffffff');box(6.6,.25,len,1.2,4.4,'#ffc6da');
-  for(const x of[-2,4.2])for(const zz of[-len/2+1,0,len/2-1]){const m=new T.Mesh(new T.CylinderGeometry(.12,.12,4.4,8),mat('#ffffff'));m.position.set(x,2.2,zz);m.castShadow=true;grp.add(m);}
+  const box=(w,h,dp,x,y,col)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,dp),mat(col,{emissive:col,emissiveIntensity:.12}));m.position.set(x,y,0);m.castShadow=m.receiveShadow=true;grp.add(m);return m;};
+  box(2,.5,len,2.0,-.75,'#c9cdd3');
   scene.add(grp);}
 
  // 나무·건물: 레일에서 6 m 이상 떨어진 곳에만
  let minX=1e9,maxX=-1e9,minZ=1e9,maxZ=-1e9;for(const p of P){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minZ=Math.min(minZ,p.z);maxZ=Math.max(maxZ,p.z);}
  const near=(x,z,lim)=>{for(let i=0;i<N;i+=2){const p=P[i];if((p.x-x)**2+(p.z-z)**2<lim*lim)return true;}return false;};
  const spots=[];for(let n=0;n<2600&&spots.length<1100;n++){const x=minX-170+rnd()*(maxX-minX+340),z=minZ-170+rnd()*(maxZ-minZ+340);if(!near(x,z,8.5))spots.push([x,z,.8+rnd()*1.1,rnd()]);}
- const leaf=['#9ee6c4','#7fd8b0','#b9f0d6','#ffc6da','#cfc4ff','#a6e3c0'];
- const trunks=new T.InstancedMesh(new T.CylinderGeometry(.18,.26,1.8,6),mat('#9b8aa8'),spots.length);
+ const leaf=['#2e9e2e','#1f7a2a','#3cb53a','#268c34','#4fc244','#e0a21b','#1b6b25','#33a83f'];
+ const trunks=new T.InstancedMesh(new T.CylinderGeometry(.18,.26,1.8,6),mat('#6b4423'),spots.length);
  const crowns=new T.InstancedMesh(new T.IcosahedronGeometry(1.5,0),mat('#ffffff',{flatShading:true}),spots.length);
  const pines=new T.InstancedMesh(new T.ConeGeometry(1.3,3.6,7),mat('#ffffff',{flatShading:true}),spots.length);
  let nc=0,np=0;const d=g.dummy;
@@ -265,29 +265,25 @@ function build3D(){
   if(k<.35){d.position.set(x,groundY+3.3*s,z);d.updateMatrix();pines.setMatrixAt(np,d.matrix);pines.setColorAt(np++,col);}
   else{d.position.set(x,groundY+2.6*s,z);d.scale.set(s,s*.9,s);d.updateMatrix();crowns.setMatrixAt(nc,d.matrix);crowns.setColorAt(nc++,col);}});
  crowns.count=nc;pines.count=np;for(const m of[trunks,crowns,pines]){m.castShadow=true;scene.add(m);}
- {const tw=[];for(let n=0;n<400&&tw.length<40;n++){const x=minX-120+rnd()*(maxX-minX+240),z=minZ-120+rnd()*(maxZ-minZ+240);if(!near(x,z,30))tw.push([x,z]);}
-  const im=new T.InstancedMesh(new T.BoxGeometry(1,1,1),mat('#ffffff'),tw.length);const cols=['#ffd6e5','#e4ddff','#d2e9ff','#fff0a8','#ffdec9'];
-  tw.forEach(([x,z],i)=>{const h=6+rnd()*18,w=4+rnd()*5;d.rotation.set(0,rnd()*3,0);d.position.set(x,groundY+h/2,z);d.scale.set(w,h,w*(.7+rnd()*.6));d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,g._col.set(cols[i%5]));});
+ {const tw=[];for(let n=0;n<400&&tw.length<40;n++){const x=minX-120+rnd()*(maxX-minX+240),z=minZ-120+rnd()*(maxZ-minZ+240);if(!near(x,z,30)&&Math.hypot(x-P[0].x,z-P[0].z)>110)tw.push([x,z]);}
+  const im=new T.InstancedMesh(new T.BoxGeometry(1,1,1),mat('#ffffff'),tw.length);const cols=['#e94b3c','#2f80ed','#f2c94c','#ffffff','#27ae60','#9b51e0'];
+  tw.forEach(([x,z],i)=>{const h=6+rnd()*18,w=4+rnd()*5;d.rotation.set(0,rnd()*3,0);d.position.set(x,groundY+h/2,z);d.scale.set(w,h,w*(.7+rnd()*.6));d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,g._col.set(cols[i%6]));});
   im.castShadow=im.receiveShadow=true;scene.add(im);}
 
  // 먼 산, 구름
- {const cx=(minX+maxX)/2,cz=(minZ+maxZ)/2,n=30,im=new T.InstancedMesh(new T.ConeGeometry(1,1,6),mat('#ffffff',{flatShading:true,roughness:1}),n);const cols=['#ddd3ff','#c8ecd9','#cfe4ff','#e6dcff'];
+ {const cx=(minX+maxX)/2,cz=(minZ+maxZ)/2,n=30,im=new T.InstancedMesh(new T.ConeGeometry(1,1,6),mat('#ffffff',{flatShading:true,roughness:1}),n);const cols=['#5d7f9e','#4b7d5a','#6e8fab','#577b6b'];
   for(let i=0;i<n;i++){const a=i/n*Math.PI*2+rnd()*.15,r=850+rnd()*350,h=140+rnd()*220,w=220+rnd()*200;d.rotation.set(0,rnd()*3,0);d.position.set(cx+Math.cos(a)*r,groundY+h/2-5,cz+Math.sin(a)*r);d.scale.set(w,h,w);d.updateMatrix();im.setMatrixAt(i,d.matrix);im.setColorAt(i,g._col.set(cols[i%4]));}
   scene.add(im);
-  const cl=new T.InstancedMesh(new T.SphereGeometry(1,14,10),mat('#ffffff',{roughness:1,emissive:'#ffffff',emissiveIntensity:.7}),60);let c=0;
+  const cl=new T.InstancedMesh(new T.SphereGeometry(1,14,10),mat('#ffffff',{roughness:1,emissive:'#ffffff',emissiveIntensity:.55}),60);let c=0;
   for(let i=0;i<20;i++){const x=cx-700+rnd()*1400,z=cz-700+rnd()*1400,y=groundY+150+rnd()*90;for(let j=0;j<3;j++){d.rotation.set(0,0,0);d.position.set(x+(j-1)*22+rnd()*8,y+rnd()*8,z+rnd()*10);const s=14+rnd()*12;d.scale.set(s*1.6,s*.55,s);d.updateMatrix();cl.setMatrixAt(c++,d.matrix);}}
   scene.add(cl);}
 
  // 내가 탄 맨 앞 차량 (카메라에 붙어 함께 움직임)
- {const car=new T.Group();cam.add(car);const body=mat('#ff9bbd',{roughness:.45,metalness:.1});
+ {const car=new T.Group();cam.add(car);const body=new T.MeshPhysicalMaterial({color:'#d40d16',roughness:.25,metalness:.2,clearcoat:1,clearcoatRoughness:.08});
   const sh=new T.Shape();sh.moveTo(-.95,0);sh.lineTo(-.95,1.0);sh.quadraticCurveTo(-.9,1.85,0,2.0);sh.quadraticCurveTo(.9,1.85,.95,1.0);sh.lineTo(.95,0);sh.lineTo(-.95,0);
   const nose=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.45,bevelEnabled:true,bevelThickness:.08,bevelSize:.08,bevelSegments:3,curveSegments:16}),body);nose.rotation.x=-Math.PI/2;nose.position.set(0,-1.4,-.15);nose.scale.set(1,.85,1);car.add(nose);
   for(const x of[-1.02,1.02]){const w=new T.Mesh(new T.BoxGeometry(.12,.5,1.3),body);w.position.set(x,-1.05,-.35);car.add(w);}
-  const pc=document.createElement('canvas');pc.width=512;pc.height=128;const px=pc.getContext('2d');px.fillStyle='#fff0a8';px.beginPath();px.roundRect(6,6,500,116,52);px.fill();px.lineWidth=10;px.strokeStyle='#1f1b3a';px.stroke();
-  px.fillStyle='#1f1b3a';px.font='800 66px Pretendard, "Malgun Gothic", sans-serif';px.textAlign='center';px.textBaseline='middle';px.fillText('AI PILOT',256,68);
-  const pt=new T.CanvasTexture(pc);pt.colorSpace=T.SRGBColorSpace;const plate=new T.Mesh(new T.PlaneGeometry(1.0,.25),new T.MeshBasicMaterial({map:pt,transparent:true}));
-  plate.rotation.x=-Math.PI/2+.35;plate.position.set(0,-.84,-1.15);car.add(plate);
-  const bar=mat('#ffd23f',{metalness:.3,roughness:.3});const lb=new T.Mesh(new T.CylinderGeometry(.045,.045,1.5,10),bar);lb.rotation.z=Math.PI/2;lb.position.set(0,-.62,-.55);car.add(lb);
+  const bar=mat('#ffd400',{metalness:.6,roughness:.15});const lb=new T.Mesh(new T.CylinderGeometry(.045,.045,1.5,10),bar);lb.rotation.z=Math.PI/2;lb.position.set(0,-.62,-.55);car.add(lb);
   for(const x of[-.7,.7]){const s=new T.Mesh(new T.CylinderGeometry(.04,.04,.45,8),bar);s.position.set(x,-.83,-.55);car.add(s);}}
  return g;}
 
