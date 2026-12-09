@@ -17,6 +17,8 @@ a{color:var(--teal);text-underline-offset:3px}
 h1{font-size:clamp(28px,4vw,40px);margin:0 0 6px;letter-spacing:-.035em;font-weight:800;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
 h1 .t{background:var(--peach);padding:0 .2em;border-radius:.2em}
 h1 a{font-size:15px;font-weight:700}
+h1 a.home{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 14px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700}
+h1 a.home:hover{background:var(--lemon)}
 .lead{margin:0 0 18px;max-width:46em}
 .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -55,7 +57,7 @@ kbd{font:700 14px "JetBrains Mono",Consolas,monospace;border:1.5px solid var(--i
 </head>
 <body>
 <div class="wrap">
- <h1><span class="t">서보 방향키 조종</span> <a href="../index.html#s2">← 트레이닝 교실 2차시</a><a href="index.html">시작하기</a></h1>
+ <h1><span class="t">서보 방향키 조종</span> <a class="home" href="../index.html"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H9.5V10h-3v3.5H3a.5.5 0 0 1-.5-.5z"/></svg>메인으로</a><a href="../index.html#s2">2차시 설명</a><a href="index.html">시작하기</a></h1>
  <p class="lead">UNO는 노트북 키보드를 직접 읽을 수 없어요. 이 페이지가 방향키를 읽어서 글자 하나(<kbd>a</kbd> 또는 <kbd>d</kbd>)를 USB로 보내면, UNO가 받아서 서보를 움직입니다. 4차시 게임도 같은 원리예요.</p>
 
  <div class="grid">

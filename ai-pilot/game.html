@@ -18,6 +18,8 @@ a{color:var(--teal);text-underline-offset:3px}
 h1{font-size:26px;margin:0 0 10px;letter-spacing:-.03em;font-weight:800;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
 h1 .t{background:var(--lemon);padding:0 .2em;border-radius:.2em}
 h1 a{font-size:15px;font-weight:700}
+h1 a.home{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 14px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700}
+h1 a.home:hover{background:var(--lemon)}
 .hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .hud div{border:2px solid var(--ink);border-radius:14px;padding:6px 12px;color:var(--mut);font-size:13px;font-weight:600}
 .hud div:nth-child(1){background:var(--lav)}.hud div:nth-child(2){background:var(--mint)}.hud div:nth-child(3){background:var(--lemon)}.hud div:nth-child(4){background:var(--pink)}
@@ -65,7 +67,7 @@ th:nth-child(2),td:nth-child(2){text-align:left}
 <body>
 <div class="app">
  <main>
-  <h1><span class="t">AI 파일럿 게임</span> <a href="../index.html">← 트레이닝 교실</a><a href="index.html">시작하기</a></h1>
+  <h1><span class="t">AI 파일럿 게임</span> <a class="home" href="../index.html"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H9.5V10h-3v3.5H3a.5.5 0 0 1-.5-.5z"/></svg>메인으로</a><a href="index.html">시작하기</a></h1>
   <div class="hud"><div>코스 번호<b id="hSeed">1</b></div><div>점수<b id="hScore">0</b></div><div>남은 시간<b id="hTime">45.0</b></div><div>충돌<b id="hMiss">0</b></div></div>
   <div class="stage"><canvas id="cv" width="600" height="700"></canvas><div class="msg" id="msg"><b>준비</b>코스 번호를 정하고 “키보드 게임 시작”을 누르세요.<br>← → 또는 A / D 로 초록 통로를 통과합니다.</div></div>
   <div class="ai" id="aiInfo">AI 판단: 학습 전입니다.</div>

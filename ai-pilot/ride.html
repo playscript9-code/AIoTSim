@@ -18,18 +18,41 @@ a{color:var(--teal);text-underline-offset:3px}
 h1{font-size:28px;margin:0 0 10px;letter-spacing:-.03em;font-weight:800;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
 h1 .t{background:var(--pink);padding:0 .2em;border-radius:.2em}
 h1 a{font-size:15px;font-weight:700}
-.stage{position:relative;border:2px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:6px 6px 0 var(--lav);background:#cfe8ff}
+h1 a.home{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 14px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);text-decoration:none;font-size:15px;font-weight:700}
+h1 a.home:hover{background:var(--lemon)}
+/* ── 3D 라이드 화면: 스크린처럼 차분하게. 안쪽 UI는 모두 같은 어두운 유리 재질 ── */
+.stage{--g:rgba(14,17,28,.62);--gl:rgba(255,255,255,.16);position:relative;border-radius:16px;overflow:hidden;background:#0e111c;
+ box-shadow:0 0 0 1px rgba(14,17,28,.14);isolation:isolate}
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 60%,rgba(8,10,20,.28) 100%);z-index:0}
+.stage>*:not(canvas){z-index:1}
 canvas{display:block;width:100%;height:auto;aspect-ratio:16/10}
-.hud{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px}
-.hud div{background:#ffffffee;border:2px solid var(--ink);border-radius:12px;padding:4px 10px;font-size:13px;font-weight:700;color:var(--mut)}
-.hud b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
-.banner{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--lemon);border:2px solid var(--ink);border-radius:999px;padding:6px 18px;font-weight:800;font-size:18px;white-space:nowrap}
+.stage .gl{background:var(--g);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);box-shadow:inset 0 0 0 1px var(--gl),0 6px 20px -8px rgba(0,0,0,.45);color:#fff}
+.hud{position:absolute;left:16px;top:16px;display:flex;border-radius:12px;overflow:hidden}
+.hud div{padding:7px 16px 8px;font-size:12px;font-weight:500;color:rgba(255,255,255,.72);letter-spacing:.01em;min-width:84px}
+.hud div+div{box-shadow:inset 1px 0 0 var(--gl)}
+.hud b{display:block;margin-top:1px;font-size:20px;line-height:1.15;color:#fff;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.hud small{font-size:12px;font-weight:500;color:rgba(255,255,255,.72);margin-left:2px}
+.banner{position:absolute;left:50%;top:18px;transform:translateX(-50%);border-radius:999px;padding:7px 22px;font-weight:600;font-size:17px;letter-spacing:.01em;white-space:nowrap}
 .banner:empty{display:none}
-.warnbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#fff;border:2px dashed var(--acc);color:var(--acc);border-radius:999px;padding:6px 16px;font-weight:800;font-size:15px;white-space:nowrap}
+.prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.18)}
+.prog i{display:block;height:100%;width:0;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.8)}
+.warnbar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);border-radius:999px;padding:7px 18px 7px 30px;font-weight:600;font-size:14.5px;white-space:nowrap;color:#ffd28a}
+.warnbar::before{content:"";position:absolute;left:14px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#ffb347;box-shadow:0 0 0 3px rgba(255,179,71,.25)}
+.stage .warnbar{color:#ffd28a}
 .warnbar:empty{display:none}
-.msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border:2px solid var(--ink);border-radius:18px;padding:18px 24px;text-align:center;box-shadow:5px 5px 0 var(--pink);max-width:88%}
-.msg b{display:block;font-size:22px;margin-bottom:4px}
-.no3d{position:absolute;inset:auto 12px 60px 12px;background:#fff;border:2px dashed var(--acc);color:var(--acc);border-radius:14px;padding:8px 12px;font-weight:700}
+.stage .msg{box-shadow:inset 0 0 0 1px var(--gl)}
+.msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:18px;padding:22px 30px 20px;text-align:center;max-width:88%;color:rgba(255,255,255,.82);font-size:15px}
+.msg b{display:block;font-size:24px;font-weight:700;color:#fff;letter-spacing:-.02em;margin-bottom:6px}
+.msg .keys{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:12px;padding-top:12px;box-shadow:inset 0 1px 0 var(--gl);font-size:13.5px;color:rgba(255,255,255,.7)}
+.stage kbd{font:600 12px Pretendard,"Malgun Gothic",sans-serif;color:#fff;background:rgba(255,255,255,.12);border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 -2px 0 rgba(255,255,255,.12);border-radius:6px;padding:2px 7px;margin-right:4px}
+.fsbtn{position:absolute;right:16px;top:16px;min-height:40px;padding:0 14px 0 12px;display:flex;align-items:center;gap:8px;border:0;border-radius:12px;font-size:14px;font-weight:600}
+.fsbtn svg{width:16px;height:16px;flex:none}
+.fsbtn kbd{margin:0 0 0 2px}
+.stage .fsbtn:hover:not(:disabled){background:rgba(14,17,28,.8)}
+.fsbtn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.stage:fullscreen{border-radius:0;box-shadow:none;background:#000}
+.stage:fullscreen canvas{width:100%;height:100%;aspect-ratio:auto}
+.no3d{position:absolute;inset:auto 16px 60px 16px;background:rgba(14,17,28,.8);color:#ffd28a;border-radius:12px;padding:10px 14px;font-weight:600}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 button{font:inherit;min-height:46px;padding:8px 18px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:800;cursor:pointer}
 button:hover:not(:disabled){background:var(--lemon)}
@@ -60,14 +83,16 @@ select{font:inherit;padding:6px 8px;border-radius:10px;border:2px solid var(--in
 <body>
 <div class="app">
  <main>
-  <h1><span class="t">롤러코스터 라이드</span> <a href="../index.html">← 트레이닝 교실</a><a href="index.html">시작하기</a></h1>
+  <h1><span class="t">롤러코스터 라이드</span> <a class="home" href="../index.html"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 8 3l5.5 4.5V13a.5.5 0 0 1-.5.5H9.5V10h-3v3.5H3a.5.5 0 0 1-.5-.5z"/></svg>메인으로</a><a href="index.html">시작하기</a></h1>
   <div class="stage">
    <canvas id="cv" width="1280" height="800" role="img" aria-label="1인칭 3D 롤러코스터 화면. 레일이 앞으로 이어지고 체인 리프트, 낙하, 커브, 나선을 지나갑니다."></canvas>
    <div class="no3d" id="no3d" hidden>이 PC에서는 3D 화면(WebGL)을 켤 수 없어요. 그래픽 가속을 켜거나 다른 PC에서 열어 주세요. 좌석 연동은 그대로 됩니다.</div>
-   <div class="hud" aria-live="off"><div>속도<b id="hSpd">0 km/h</b></div><div>높이<b id="hAlt">0 m</b></div><div>진행<b id="hPrg">0%</b></div></div>
-   <div class="banner" id="banner" aria-live="polite"></div>
-   <div class="warnbar" id="warn" aria-live="polite"></div>
-   <div class="msg" id="msg"><b>탑승 준비</b>“라이드 시작”을 누르거나 <kbd>Space</kbd>를 누르세요.<br><kbd>↑</kbd> 가속 · <kbd>↓</kbd> 브레이크 · <kbd>Esc</kbd> 정지</div>
+   <div class="hud gl" aria-live="off"><div>속도<b><span id="hSpd">0</span><small>km/h</small></b></div><div>높이<b><span id="hAlt">0</span><small>m</small></b></div><div>진행<b><span id="hPrg">0</span><small>%</small></b></div></div>
+   <div class="prog" aria-hidden="true"><i id="hBar"></i></div>
+   <button type="button" class="fsbtn gl" id="fs"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>전체화면 <kbd>F</kbd></button>
+   <div class="banner gl" id="banner" aria-live="polite"></div>
+   <div class="warnbar gl" id="warn" aria-live="polite"></div>
+   <div class="msg gl" id="msg"><b>탑승 준비</b>“라이드 시작”을 누르거나 <kbd>Space</kbd>를 누르세요.<div class="keys"><span><kbd>↑</kbd>가속</span><span><kbd>↓</kbd>브레이크</span><span><kbd>Esc</kbd>정지</span><span><kbd>F</kbd>전체화면</span></div></div>
   </div>
   <div class="bar">
    <button type="button" class="main" id="go">라이드 시작</button>
@@ -293,7 +318,7 @@ function setLite(){if(!R3)return;R3.sun.castShadow=!$('lite').checked;fit3D();}
 let slowFrames=0;
 function draw(){
  const r=ride||{z:0,v:0,roll:0,pitch:0,t:0};
- $('hSpd').textContent=Math.round(r.v*3.6)+' km/h';$('hAlt').textContent=Math.round(yAt(r.z)*HS)+' m';$('hPrg').textContent=Math.min(100,Math.round(r.z/N*100))+'%';
+ const pr=Math.min(100,r.z/N*100);$('hSpd').textContent=Math.round(r.v*3.6);$('hAlt').textContent=Math.round(yAt(r.z)*HS);$('hPrg').textContent=Math.round(pr);$('hBar').style.width=pr+'%';
  if(!R3)return;
  const g=R3,cam=g.cam;frameAt(r.z,fr);
  cam.position.copy(fr.p).addScaledVector(fr.u,EYE);
@@ -355,7 +380,13 @@ addEventListener('keydown',e=>{if(e.target.closest('input,select'))return;
  if(e.key==='ArrowUp'){keys.up=true;e.preventDefault();}
  else if(e.key==='ArrowDown'){keys.down=true;e.preventDefault();}
  else if(e.key===' '){e.preventDefault();if(!ride)start();}
- else if(e.key==='Escape'&&ride)finish('라이드를 멈췄어요');});
+ else if(e.key==='Escape'&&ride)finish('라이드를 멈췄어요');
+ else if(e.key==='f'||e.key==='F'||e.key==='ㄹ'){e.preventDefault();toggleFS();}});
+/* 전체화면: 3D 화면 영역만 화면 가득 (Esc로 빠져나와요) */
+const stageEl=document.querySelector('.stage');
+function toggleFS(){if(document.fullscreenElement)document.exitFullscreen();else if(stageEl.requestFullscreen)stageEl.requestFullscreen().catch(e=>log('전체화면을 열 수 없어요: '+e.message));}
+$('fs').onclick=()=>{$('fs').blur();toggleFS();};
+document.addEventListener('fullscreenchange',()=>{const on=document.fullscreenElement===stageEl;$('fs').innerHTML=on?'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4"/></svg>전체화면 끝내기 <kbd>Esc</kbd>':'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>전체화면 <kbd>F</kbd>';fit3D();});
 addEventListener('keyup',e=>{if(e.key==='ArrowUp')keys.up=false;if(e.key==='ArrowDown')keys.down=false;});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ride)finish('다른 창으로 이동해서 멈췄어요');});
 

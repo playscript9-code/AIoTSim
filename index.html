@@ -163,13 +163,13 @@ th{font-weight:700;background:color-mix(in srgb,var(--pc) 70%,#fff)}
   <a href="#s3" data-sec="s3" style="--tc:var(--lemon)"><small>3차시</small>빛·소리</a>
   <a href="#s4" data-sec="s4" style="--tc:var(--sky)"><small>4차시</small>게임·AI</a>
   <a href="#s5" data-sec="s5" style="--tc:var(--pink)"><small>5차시</small>데이터 분석</a>
+  <a href="#help" data-sec="help" style="--tc:var(--peach)"><small>막혔을 때</small>문제 해결</a>
  </div>
  <details class="more" id="more">
   <summary>더보기</summary>
   <ul>
    <li><a href="#check">점검표</a></li>
    <li><a href="#words">용어 모음</a></li>
-   <li><a href="#help">문제 해결</a></li>
   </ul>
  </details>
 </div></nav>
@@ -637,20 +637,87 @@ const byte BUZZER_PIN=9, PIXEL_PIN=7;</code></pre>
  <div class="scroll"><table class="stack" id="gloss"><thead><tr><th>용어</th><th>쉬운 설명</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 
+<style>
+.helpnav{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.helpnav a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:1.5px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}
+.helpnav a:hover{background:var(--peach)}
+.helpfirst{background:color-mix(in srgb,var(--peach) 55%,#fff);border:1.5px solid var(--ink);border-radius:14px;padding:12px 16px;margin-bottom:6px}
+.helpfirst b{margin-right:8px}
+#help h3{scroll-margin-top:90px}
+table.help td:first-child{font-weight:700;width:34%}
+table.help td:nth-child(2){color:var(--mut);width:28%}
+.helpsub{font-weight:800;margin:18px 0 6px}
+</style>
 <section class="band" id="help"><div class="wrap">
- <div class="head"><div class="tag">도움<b>?</b></div><h2>문제가 생기면 여기부터</h2><p class="goal">어느 단계에서 멈췄는지(업로드, 연결, 조립)와 오류 문구를 함께 선생님께 알려 주세요.</p></div>
- <div class="scroll"><table class="stack"><thead><tr><th>증상</th><th>먼저 확인할 것</th></tr></thead><tbody>
-  <tr><td>업로드 실패</td><td>보드가 Arduino Uno인지, 포트가 맞는지, 데이터용 USB 케이블인지, 포트를 쓰는 다른 프로그램(게임, 시리얼 모니터)을 닫았는지</td></tr>
-  <tr><td>포트가 여러 개 보임</td><td>USB를 뽑았다 다시 꽂으면 새로 생기는 포트가 UNO</td></tr>
-  <tr><td>UNO 연결 실패(게임)</td><td>데스크톱 Chrome인지, IDE 시리얼 모니터·플로터를 닫았는지, 포트를 맞게 골랐는지</td></tr>
-  <tr><td>모터가 안 움직임</td><td>GameController를 올렸는지, 모터 활성을 눌렀는지, "게임 반영"을 체크했는지, 교구 전원</td></tr>
-  <tr><td>방향이 반대, 기구가 걸림</td><td>정지 → A/B/C 배선, 혼 위치, 방향 설정 확인 → 개별 ±2도 시험</td></tr>
-  <tr><td>네오픽셀이 안 켜짐</td><td><code>show()</code>를 썼는지, DI가 D7에 꽂혔는지, 5V·GND</td></tr>
-  <tr><td>부저가 한 번만 울림</td><td>정상입니다. 코드가 setup에 있어서 그렇습니다. 리셋 버튼으로 다시 듣기</td></tr>
-  <tr><td>AI가 학습 버튼을 못 누름</td><td>예시 30개 이상, 방향별 5개 이상인지. 중립도 모았는지</td></tr>
-  <tr><td>CSV가 사라짐</td><td>새로고침하거나 창을 닫으면 지워짐. 게임마다 바로 저장</td></tr>
+ <div class="head"><div class="tag">도움<b>?</b></div><h2>문제가 생기면 여기부터</h2><p class="goal">증상을 찾아 오른쪽 방법부터 해 보세요. 그래도 안 되면 어느 단계(업로드, 연결, 조립)에서 멈췄는지와 오류 문구를 선생님께 알려 주세요.</p></div>
+ <nav class="helpnav" aria-label="문제 해결 분류"><a href="#help-prep">프로그램·보드 준비</a><a href="#help-compile">컴파일(확인) 오류</a><a href="#help-upload">업로드 오류</a><a href="#help-link">시리얼 모니터·웹 연결</a><a href="#help-parts">서보·부저·네오픽셀</a><a href="#help-ai">AI 게임·데이터</a></nav>
+ <div class="helpfirst"><b>먼저 이것부터</b> 대부분의 문제는 세 가지에서 생겨요. ① 포트를 다른 프로그램이 쓰고 있다 ② 다른 스케치가 올라가 있다 ③ 코드의 핀 번호와 꽂은 핀이 다르다.</div>
+ <h3 id="help-prep">프로그램·보드 준비</h3>
+ <div class="scroll"><table class="stack help"><thead><tr><th>이런 증상이면</th><th>이유</th><th>이렇게 해요</th></tr></thead><tbody>
+  <tr><td>포트에 COM 번호는 보이는데 'Arduino'라는 이름이 없어요</td><td>호환 보드는 이름이 안 뜰 수 있어요</td><td>그 COM 번호를 고르고, 보드는 <b>Arduino Uno</b>로 직접 선택해요</td></tr>
+  <tr><td>업로드 버튼(→)이 회색이라 눌리지 않아요</td><td>보드나 포트를 아직 고르지 않았어요</td><td>위쪽 목록에서 보드와 포트를 둘 다 골라요</td></tr>
+  <tr><td>포트 목록이 비어 있어요</td><td>충전 전용 USB 케이블이거나 드라이버가 없어요</td><td>다른 USB 케이블로 바꿔 보고, 그래도 없으면 선생님께 알려요</td></tr>
+  <tr><td>포트가 여러 개 보여요</td><td>노트북에 다른 장치도 연결돼 있어요</td><td>USB를 뽑았다 다시 꽂으면 새로 생기는 포트가 UNO예요</td></tr>
+  <tr><td>다시 꽂았더니 COM 번호가 바뀌었어요</td><td>다른 USB 구멍에 꽂았어요</td><td>처음과 같은 구멍에 꽂고, 바뀌었으면 포트를 다시 골라요</td></tr>
  </tbody></table></div>
- <p style="color:var(--mut);font-size:14px;margin-top:18px">피지컬AI 수업 학생용 트레이닝 교실입니다. 실험 속 예시 데이터는 이해를 돕기 위해 만든 값이라 여러분의 실제 게임 결과와는 다릅니다. 막히는 부분은 수업 시간에 선생님께 질문하세요.</p>
+ <h3 id="help-compile">컴파일(확인) 오류</h3>
+ <div class="scroll"><table class="stack help"><thead><tr><th>이런 증상이면</th><th>이유</th><th>이렇게 해요</th></tr></thead><tbody>
+  <tr><td><code>Adafruit_NeoPixel.h: No such file or directory</code></td><td>네오픽셀 라이브러리가 설치되지 않았어요</td><td>라이브러리 관리자에서 <b>Adafruit NeoPixel</b>을 설치해요. 한 번만 하면 돼요</td></tr>
+  <tr><td><code>Servo.h</code> 관련 오류</td><td>서보 라이브러리가 없어요</td><td>라이브러리 관리자에서 <b>Servo</b>를 설치해요</td></tr>
+  <tr><td>컴파일 결과가 444바이트로 아주 작아요</td><td>아무것도 없는 새 스케치를 컴파일했어요</td><td>파일 → 열기로 실습 .ino 파일을 열고 다시 컴파일해요</td></tr>
+  <tr><td>코드를 고쳤는데 결과가 그대로예요</td><td>다른 창의 스케치를 컴파일하고 있어요</td><td>창 제목이 내가 고친 스케치 이름인지 확인해요</td></tr>
+  <tr><td><code>expected ';' before …</code></td><td>줄 끝 세미콜론(;)이 빠졌어요</td><td>오류가 난 줄 <b>바로 윗줄</b> 끝에 <code>;</code>를 붙여요</td></tr>
+  <tr><td><code>'…' was not declared in this scope</code></td><td>이름에 오타가 있거나 대소문자가 달라요</td><td>위에서 만든 이름과 똑같이 써요. <code>servo</code>와 <code>Servo</code>는 달라요</td></tr>
+  <tr><td><code>redefinition of 'void setup()'</code></td><td>한 폴더에 .ino 파일이 두 개 있어요</td><td>스케치 폴더 하나에 .ino 하나만 두고, 폴더 이름과 파일 이름을 같게 해요</td></tr>
+ </tbody></table></div>
+ <h3 id="help-upload">업로드 오류</h3>
+ <div class="scroll"><table class="stack help"><thead><tr><th>이런 증상이면</th><th>이유</th><th>이렇게 해요</th></tr></thead><tbody>
+  <tr><td><code>Failed to open serial port</code> / <code>can't open device "\\.\COM8"</code></td><td>다른 프로그램이 포트를 쓰고 있어요. 포트는 한 번에 한 프로그램만 쓸 수 있어요</td><td>IDE 시리얼 모니터 탭, 게임·서보·라이드 페이지 탭, 엠블록을 닫고 USB를 뽑았다 다시 꽂은 뒤 업로드해요</td></tr>
+  <tr><td>업로드는 성공했는데 고친 내용이 반영되지 않아요</td><td>자물쇠(읽기 전용) 탭을 고쳤어요. 업로드는 그 창의 원래 스케치로 돼요</td><td>고칠 스케치를 파일 → 열기로 따로 열고, <b>그 창에서</b> 업로드해요</td></tr>
+  <tr><td>파일을 열 때마다 새 창이 떠요</td><td>IDE는 스케치 하나에 창 하나를 써요</td><td>정상이에요. 쓰지 않는 창은 닫아요</td></tr>
+  <tr><td><code>programmer is not responding</code></td><td>보드 종류나 포트가 틀렸거나, D0·D1 핀에 선이 꽂혀 있어요</td><td>보드가 Arduino Uno인지, 포트가 맞는지 확인하고 D0·D1의 선을 잠시 빼요</td></tr>
+ </tbody></table></div>
+ <h3 id="help-link">시리얼 모니터·웹 연결</h3>
+ <div class="scroll"><table class="stack help"><thead><tr><th>이런 증상이면</th><th>이유</th><th>이렇게 해요</th></tr></thead><tbody>
+  <tr><td>시리얼 모니터에 아무것도 안 나와요</td><td>모니터를 열기 전에 메시지가 이미 지나갔거나 속도가 달라요</td><td>속도를 <b>9600 baud</b>로 맞추고 UNO의 RESET 버튼을 눌러요</td></tr>
+  <tr><td>시리얼 모니터 글자가 깨져요</td><td>통신 속도가 코드와 달라요</td><td>모니터 오른쪽 아래 속도를 9600으로 바꿔요</td></tr>
+  <tr><td>시리얼 모니터에서 보낸 명령에 반응이 없어요</td><td>줄 끝 설정이 '없음'이라 명령이 끝나지 않았어요</td><td>모니터의 줄 끝 설정을 <b>새 줄</b>로 바꿔요</td></tr>
+  <tr><td>페이지에서 'UNO 연결'을 눌러도 포트 고르는 창이 안 떠요</td><td>Safari, Firefox, 태블릿, 휴대폰은 USB 연결을 지원하지 않아요</td><td>노트북의 <b>Chrome</b>이나 <b>Edge</b>로 열어요</td></tr>
+  <tr><td>페이지에서 '연결 실패' 또는 <code>Failed to open serial port</code></td><td>IDE 시리얼 모니터나 다른 탭이 포트를 쓰고 있어요</td><td>다른 프로그램과 탭을 닫고 USB를 다시 꽂아요. 그래도 안 되면 Chrome을 완전히 껐다 켜요</td></tr>
+  <tr><td>포트는 열렸는데 '응답이 없어요'가 나와요</td><td>페이지에 맞는 스케치가 UNO에 올라가 있지 않아요</td><td>아래 표에서 페이지에 맞는 스케치를 업로드해요</td></tr>
+  <tr><td>업로드하자마자 페이지 연결이 안 돼요</td><td>업로드가 끝나면 IDE 시리얼 모니터가 다시 포트를 잡아요</td><td>페이지를 쓰기 전에 IDE의 시리얼 모니터 탭을 닫아요</td></tr>
+  <tr><td>몇 초 뒤 서보가 가운데(90도)로 돌아가요</td><td>1.5초 동안 명령이 없으면 안전을 위해 멈춰요. 탭을 뒤로 보내도 그래요</td><td>정상이에요. 페이지 탭을 앞에 두고 다시 시작해요</td></tr>
+  <tr><td>친구와 같은 UNO에 동시에 연결이 안 돼요</td><td>포트는 탭 하나만 쓸 수 있어요</td><td>한 명씩 번갈아 연결하고, 다른 탭은 닫아요</td></tr>
+ </tbody></table></div>
+ <p class="helpsub">페이지마다 UNO에 올려야 할 스케치</p>
+ <div class="scroll"><table class="stack help2"><thead><tr><th>페이지</th><th>올릴 스케치</th></tr></thead><tbody>
+  <tr><td><a href="ai-pilot/game.html">AI 파일럿 게임</a></td><td><code>GameController</code></td></tr>
+  <tr><td><a href="ai-pilot/servo.html">서보 방향키 조종</a></td><td><code>02b_ServoKeys</code></td></tr>
+  <tr><td><a href="ai-pilot/servo-updown.html">서보 위아래 조종</a></td><td><code>02c_ServoUpDown</code></td></tr>
+  <tr><td><a href="ai-pilot/ride.html">롤러코스터 라이드</a></td><td><code>RideController</code></td></tr>
+ </tbody></table></div>
+ <h3 id="help-parts">서보·부저·네오픽셀</h3>
+ <div class="scroll"><table class="stack help"><thead><tr><th>이런 증상이면</th><th>이유</th><th>이렇게 해요</th></tr></thead><tbody>
+  <tr><td>서보가 전혀 안 움직여요</td><td>이미 90도에 있어서 '90도 맞추기'를 해도 변화가 없어요</td><td>각도를 0이나 180으로 바꿔 업로드해서 움직이는지 확인해요</td></tr>
+  <tr><td>화면은 움직이는데 서보는 그대로예요</td><td>코드의 핀 번호와 실제로 꽂은 핀이 달라요</td><td>교안 배선(A D8 · B D10 · C D11)대로 꽂혀 있는지, 코드의 핀 번호와 같은지 확인해요</td></tr>
+  <tr><td>게임·라이드에서 모터가 안 움직여요</td><td>모터 활성이 안 됐거나 반영 체크가 꺼져 있어요</td><td>맞는 스케치를 올렸는지, 배선 확인 체크와 '반영' 체크를 켰는지, 교구 전원을 확인해요</td></tr>
+  <tr><td>라이드 중 좌석이 거의 안 움직여요</td><td>움직임 세기가 작아요(±4도 정도)</td><td>'움직임 세기' 슬라이더를 조금씩 올려요. 걸리면 바로 STOP</td></tr>
+  <tr><td>방향이 반대거나 기구가 걸려요</td><td>배선 순서, 서보 혼 위치, 방향 설정이 달라요</td><td>정지 → A·B·C 배선과 혼 위치 확인 → 방향을 '반대'로 → 한 개씩 ±2도로 시험해요</td></tr>
+  <tr><td>서보 커넥터 색 순서가 보드 표시와 달라요</td><td>제조사마다 표시가 달라요</td><td><b>갈색(검정)=GND, 빨강=5V, 주황(노랑)=신호</b>로 맞춰 꽂아요</td></tr>
+  <tr><td>서보 3개가 덜덜 떨리고 UNO가 다시 켜져요</td><td>USB 전원만으로는 서보 3개에 전기가 부족해요</td><td>서보를 한 개씩 시험하고, 계속되면 선생님께 알려요</td></tr>
+  <tr><td>서보가 끝에서 '끼익' 소리를 내요</td><td>0도나 180도 끝에서 기구에 걸렸어요</td><td>각도를 10~170도 안에서만 써요</td></tr>
+  <tr><td>부저를 켜면 서보가 떨리거나 멈춰요</td><td>부저와 서보가 같은 핀을 쓰고 있어요</td><td>부저와 서보를 서로 다른 핀에 연결해요</td></tr>
+  <tr><td>부저가 한 번만 울려요</td><td>코드가 <code>setup()</code>에 있어서 한 번만 실행돼요</td><td>정상이에요. RESET 버튼을 누르면 다시 들려요</td></tr>
+  <tr><td>부저 소리가 안 나요</td><td>부저의 +, − 방향이 반대예요</td><td>긴 다리(+)를 신호 핀에 꽂아요</td></tr>
+  <tr><td>네오픽셀이 안 켜져요</td><td><code>show()</code>가 빠졌거나 DIN이 아닌 쪽에 꽂았어요</td><td><code>pixels.show()</code>를 썼는지, 화살표가 시작되는 DIN을 D7에, 5V·GND를 연결했는지 확인해요</td></tr>
+  <tr><td>네오픽셀 색이 이상하거나 일부만 켜져요</td><td>LED 개수나 색 순서 설정이 달라요</td><td>LED 개수를 실제 개수(4)로, 색 순서를 <code>NEO_GRB</code>로 맞춰요</td></tr>
+ </tbody></table></div>
+ <h3 id="help-ai">AI 게임·데이터</h3>
+ <div class="scroll"><table class="stack help"><thead><tr><th>이런 증상이면</th><th>이유</th><th>이렇게 해요</th></tr></thead><tbody>
+  <tr><td>AI '학습' 버튼이 눌리지 않아요</td><td>모은 예시가 부족해요</td><td>예시를 30개 이상, 방향마다 5개 이상 모으고 중립도 모아요</td></tr>
+  <tr><td>CSV 데이터가 사라졌어요</td><td>새로고침하거나 창을 닫으면 지워져요</td><td>게임이 끝날 때마다 바로 CSV로 저장해요</td></tr>
+ </tbody></table></div>
+ <p style="color:var(--mut);font-size:14px;margin-top:24px">피지컬AI 수업 학생용 트레이닝 교실입니다. 실험 속 예시 데이터는 이해를 돕기 위해 만든 값이라 여러분의 실제 게임 결과와는 다릅니다. 막히는 부분은 수업 시간에 선생님께 질문하세요.</p>
 </div></section>
 
 <style>
