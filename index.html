@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI 파일럿 트레이닝 교실</title>
-<meta name="description" content="원주고 AIoT 피지컬AI 수업 학생용 트레이닝 교실. 롤러코스터 시뮬레이터를 아두이노로 코딩하고, 내 조종을 배운 AI에게 운전을 맡겨 봅니다.">
+<meta name="description" content="피지컬AI 수업 학생용 트레이닝 교실. 롤러코스터 시뮬레이터를 아두이노로 코딩하고, 내 조종을 배운 AI에게 운전을 맡겨 봅니다.">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -55,6 +55,8 @@ th{font-weight:700;background:color-mix(in srgb,var(--pc) 70%,#fff)}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .cta a{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border-radius:999px;border:2px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:800;background:#fff}
 .cta a.main{background:var(--ink);color:#fff}
+.cta a.go-ride{background:var(--pink);box-shadow:4px 4px 0 var(--ink)}
+.cta a.go-ride:hover{background:var(--lemon)}
 .cta a:hover{background:var(--pink)}.cta a.main:hover{background:#3a3462}
 .ride{position:relative;justify-self:center;margin:0;width:min(330px,80%)}
 .ride::before{content:"";position:absolute;inset:18px -18px -18px 18px;background:var(--pink);border-radius:22px;border:2px solid var(--ink)}
@@ -70,7 +72,7 @@ th{font-weight:700;background:color-mix(in srgb,var(--pc) 70%,#fff)}
   <div>
    <h1>AI 파일럿<br><span>트레이닝 교실</span></h1>
    <p>롤러코스터처럼 기울어지는 시뮬레이터를 직접 조립하고 코딩합니다. 마지막에는 내 조종을 배운 AI에게 운전을 맡겨 봅니다. 수업 전에 미리 보고, 수업 뒤에 다시 연습하세요. 코딩이 처음이어도 1차시부터 차례로 따라오면 됩니다.</p>
-   <div class="cta"><a class="main" href="#files">실습 파일 내려받기</a><a href="ai-pilot/index.html">시작하기</a><a href="ai-pilot/game.html">AI 파일럿 게임</a></div>
+   <div class="cta"><a class="main" href="#files">실습 파일 내려받기</a><a class="go-ride" href="ai-pilot/ride.html">롤러코스터 라이드 타기</a><a href="ai-pilot/index.html">시작하기</a><a href="ai-pilot/game.html">AI 파일럿 게임</a></div>
   </div>
   <figure class="ride">
    <img src="assets/img/simulator-photo.jpg" width="366" height="569" alt="조립을 마친 시뮬레이터. 육각형 나무판 세 층 사이에 서보모터가 있고, 맨 위 판에 작은 탑승석이 올라가 있다. 뒤쪽 노트북 화면에 롤러코스터 레일이 보인다.">
@@ -113,16 +115,63 @@ th{font-weight:700;background:color-mix(in srgb,var(--pc) 70%,#fff)}
  <div class="legend"><span><b>입력</b> 사람이 누른 키</span><span><b>처리</b> 노트북의 게임과 AI가 판단</span><span><b>연결</b> USB 선으로 문자 명령 전송</span><span><b>출력</b> UNO가 모터·LED·부저를 움직임</span></div>
 </div></section>
 
+
 <style>
-.nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--ink)}
-.nav .in{display:flex;gap:2px;overflow-x:auto;padding:6px max(5vw,16px);max-width:1260px;margin:0 auto;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 2px no-repeat}
-.nav a{flex:none;display:flex;align-items:center;gap:7px;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;padding:8px 12px;min-height:44px;white-space:nowrap;background:#fff;border-radius:999px}
-.nav a::before{content:"";width:11px;height:11px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;flex:none}
-.nav a:hover{text-decoration:underline;text-decoration-thickness:2px}.nav a:hover::before{background:var(--pink)}
-@media(max-width:899px){.nav{position:static}}
+.rideband{background:var(--pink);border-bottom:2px solid var(--ink);padding:clamp(22px,3vw,40px) max(5vw,16px)}
+.rideband .in{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:center}
+.rideband h2{font-size:clamp(24px,3.2vw,34px);margin-bottom:6px}
+.rideband p{margin:0;max-width:52em}
+.rideband a{display:inline-flex;align-items:center;gap:10px;min-height:56px;padding:12px 26px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:#fff;font-weight:800;font-size:18px;text-decoration:none;box-shadow:5px 5px 0 #fff;white-space:nowrap}
+.rideband a:hover{background:#3a3462}
+.rideband a span{font-size:22px;line-height:1}
+.rideband ul{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;padding:0;margin:10px 0 0;font-size:14.5px;font-weight:600}
+.rideband li{background:#fff;border:1.5px solid var(--ink);border-radius:999px;padding:3px 12px}
+@media(max-width:760px){.rideband .in{grid-template-columns:minmax(0,1fr)}}
 </style>
-<nav class="nav" aria-label="차시 바로가기"><div class="in">
- <a href="#start">시작 전</a><a href="#files">내려받기</a><a href="#s1">1차시 LED</a><a href="#s2">2차시 서보</a><a href="#s3">3차시 빛·소리</a><a href="#s4">4차시 게임·AI</a><a href="#s5">5차시 데이터</a><a href="#check">점검표</a><a href="#words">용어</a><a href="#help">문제 해결</a>
+<section class="rideband" aria-labelledby="rideT"><div class="in">
+ <div>
+  <h2 id="rideT">조립한 시뮬레이터에 타 보세요: 롤러코스터 라이드</h2>
+  <p>화면 속 코스터가 오르막·낙하·커브를 달리면, 시뮬레이터 좌석이 그 움직임대로 기울어요. ↑ 가속, ↓ 브레이크로 속도를 조절해요.</p>
+  <ul><li>RideController 업로드</li><li>시리얼 모니터 닫기</li><li>UNO 연결 → 라이드 시작</li></ul>
+ </div>
+ <a href="ai-pilot/ride.html">라이드 타러 가기 <span aria-hidden="true">→</span></a>
+</div></section>
+<style>
+.nav{position:sticky;top:0;z-index:6;background:#fff;border-bottom:2px solid var(--ink)}
+.nav .in{display:flex;align-items:center;gap:6px;padding:8px max(5vw,16px);max-width:1260px;margin:0 auto}
+.nav .tabs{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:thin;padding:2px}
+.nav .tabs a{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;color:var(--ink);text-decoration:none;font-weight:800;font-size:18px;padding:5px 16px 7px;min-height:52px;white-space:nowrap;background:#fff;border:2px solid transparent;border-radius:16px}
+.nav .tabs a small{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:1px}
+.nav .tabs a:hover{border-color:var(--ink)}
+.nav .tabs a[aria-current="true"]{background:var(--tc,var(--lav));border-color:var(--ink);font-weight:800}
+.nav .tabs a.sub{font-size:15px;font-weight:700;padding-inline:12px}
+.more{position:relative;flex:none}
+.more summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:48px;padding:7px 14px;border:2px solid var(--ink);border-radius:999px;font-weight:800;font-size:15px;cursor:pointer;background:#fff;white-space:nowrap}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"+";font-size:18px;line-height:1}
+.more[open] summary{background:var(--lemon)}.more[open] summary::after{content:"−"}
+.more ul{position:absolute;right:0;top:calc(100% + 8px);list-style:none;margin:0;padding:8px;background:#fff;border:2px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--lav);min-width:170px}
+.more li a{display:block;padding:9px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:700}
+.more li a:hover{background:var(--lav)}
+</style>
+<nav class="nav" aria-label="수업 내용 바로가기"><div class="in">
+ <div class="tabs">
+  <a href="#start" data-sec="start" style="--tc:var(--lav)"><small>준비</small>아두이노 코딩 준비</a>
+  <a href="#s1" data-sec="s1" style="--tc:var(--mint)"><small>1차시</small>LED</a>
+  <a href="#s2" data-sec="s2" style="--tc:var(--peach)"><small>2차시</small>서보</a>
+  <a href="#s2-keys" class="sub" data-sec="s2-keys" style="--tc:var(--peach)"><small>2차시 더 해보기</small>키보드로 서보 제어</a>
+  <a href="#s3" data-sec="s3" style="--tc:var(--lemon)"><small>3차시</small>빛·소리</a>
+  <a href="#s4" data-sec="s4" style="--tc:var(--sky)"><small>4차시</small>게임·AI</a>
+  <a href="#s5" data-sec="s5" style="--tc:var(--pink)"><small>5차시</small>데이터 분석</a>
+ </div>
+ <details class="more" id="more">
+  <summary>더보기</summary>
+  <ul>
+   <li><a href="#check">점검표</a></li>
+   <li><a href="#words">용어 모음</a></li>
+   <li><a href="#help">문제 해결</a></li>
+  </ul>
+ </details>
 </div></nav>
 
 <style>
@@ -158,7 +207,7 @@ th{font-weight:700;background:color-mix(in srgb,var(--pc) 70%,#fff)}
 </style>
 
 <section class="band sec" id="start"><div class="wrap">
- <div class="head"><div class="tag">준비<b>0</b></div><h2>시작 전에: 두 개의 프로그램, 두 종류의 파일</h2><p class="goal">이 수업에서 가장 많이 헷갈리는 것은 "어느 파일을 어디서 여는가"입니다.</p></div>
+ <div class="head"><div class="tag">준비<b>0</b></div><h2>아두이노 코딩 준비: 두 개의 프로그램, 두 종류의 파일</h2><p class="goal">이 수업에서 가장 많이 헷갈리는 것은 "어느 파일을 어디서 여는가"입니다.</p></div>
  <div class="two">
   <div>
    <p>이 수업에는 컴퓨터가 두 대 있다고 생각하면 쉽습니다. 하나는 여러분의 <b>노트북</b>, 다른 하나는 손바닥만 한 컴퓨터 <b>아두이노 UNO R3</b>입니다. UNO에는 화면도 키보드도 없어서, 노트북에서 프로그램을 써서 USB 선으로 넣어 줘야 합니다.</p>
@@ -195,13 +244,17 @@ th{font-weight:700;background:color-mix(in srgb,var(--pc) 70%,#fff)}
  <div class="dl" style="margin-bottom:16px">
   <a class="main" href="ai-pilot/index.html"><b>AI 파일럿 시작하기</b><span>실습 순서, 엑셀 복사용 수식, 바이브코딩 프롬프트</span></a>
   <a class="main" href="ai-pilot/game.html"><b>AI 파일럿 게임 열기</b><span>4~5차시 · 게임, AI 학습, UNO 연결, CSV 저장</span></a>
+  <a class="main" href="ai-pilot/ride.html"><b>롤러코스터 라이드 타기</b><span>더 해보기 · 화면 속 코스에 맞춰 시뮬레이터 좌석이 기울어요</span></a>
  </div>
  <div class="dl">
   <a href="ai-pilot/sketches/01_LED/01_LED.ino" download><b>01_LED.ino</b><span>1차시 · L LED 깜박이기</span></a>
   <a href="ai-pilot/sketches/02_ServoCenter/02_ServoCenter.ino" download><b>02_ServoCenter.ino</b><span>2차시 · 서보 90도 맞추기</span></a>
+  <a href="ai-pilot/sketches/02c_ServoUpDown/02c_ServoUpDown.ino" download><b>02c_ServoUpDown.ino</b><span>2차시 더 해보기 · 방향키 ↑↓ (엠블록과 같은 동작)</span></a>
+  <a href="ai-pilot/sketches/02b_ServoKeys/02b_ServoKeys.ino" download><b>02b_ServoKeys.ino</b><span>2차시 더 해보기 · 방향키 ←→로 서보 3개</span></a>
   <a href="ai-pilot/sketches/03_Buzzer/03_Buzzer.ino" download><b>03_Buzzer.ino</b><span>3차시 · 부저 소리</span></a>
   <a href="ai-pilot/sketches/04_NeoPixel/04_NeoPixel.ino" download><b>04_NeoPixel.ino</b><span>3차시 · 네오픽셀 색</span></a>
   <a href="ai-pilot/sketches/GameController/GameController.ino" download><b>GameController.ino</b><span>4~5차시 · 게임과 교구 연결</span></a>
+  <a href="ai-pilot/sketches/RideController/RideController.ino" download><b>RideController.ino</b><span>더 해보기 · 롤러코스터 라이드 좌석 연동</span></a>
  </div>
  <p class="hint" style="margin-top:12px;font-size:14px;color:var(--mut)">Arduino IDE로 열 때 “스케치 폴더를 만들까요?”가 뜨면 확인을 누르세요. 처음 한 번은 라이브러리 관리자에서 Servo와 Adafruit NeoPixel을 설치합니다.</p>
 </div></section>
@@ -221,7 +274,7 @@ th{font-weight:700;background:color-mix(in srgb,var(--pc) 70%,#fff)}
    <h3>센서와 출력 장치(액추에이터)</h3>
    <p><b>센서</b>는 온도, 빛, 거리 같은 변화를 읽어 숫자로 바꾸는 <b>입력</b> 장치입니다. <b>액추에이터</b>는 명령을 받아 움직이거나 빛나거나 소리 내는 <b>출력</b> 장치입니다. 이 교구에는 센서가 없고, 서보모터·네오픽셀·부저는 모두 출력 장치입니다. 그래서 게임 속 기울기는 "명령한 값"이지 상판 각도를 실제로 잰 값이 아닙니다.</p>
    <h3>UNO R3에서 찾아볼 곳</h3>
-   <figure class="shot"><img src="assets/img/uno-parts.jpg" width="1200" height="569" loading="lazy" alt="아두이노 UNO 구조 그림. 왼쪽 위 리셋 버튼, 왼쪽 USB 포트, 왼쪽 아래 전원 공급 잭, 위쪽 디지털 핀 2~13번, 아래쪽 전원 핀과 아날로그 핀 A0~A5가 표시되어 있다."><figcaption>UNO R3의 주요 부분</figcaption></figure>
+   <figure class="shot"><img src="assets/img/uno-parts.jpg" width="1200" height="569" alt="아두이노 UNO 구조 그림. 왼쪽 위 리셋 버튼, 왼쪽 USB 포트, 왼쪽 아래 전원 공급 잭, 위쪽 디지털 핀 2~13번, 아래쪽 전원 핀과 아날로그 핀 A0~A5가 표시되어 있다."><figcaption>UNO R3의 주요 부분</figcaption></figure>
    <div class="scroll"><table class="stack"><thead><tr><th>부분</th><th>역할</th></tr></thead><tbody>
     <tr><td>USB 포트</td><td>노트북과 연결. 업로드와 통신, 전원 공급을 함께 함</td></tr>
     <tr><td>디지털 핀 0~13</td><td>켜짐(HIGH)/꺼짐(LOW) 신호를 주고받는 곳. 이 수업은 7·8·9·10·11번 사용</td></tr>
@@ -273,7 +326,7 @@ th{font-weight:700;background:color-mix(in srgb,var(--pc) 70%,#fff)}
    <p>각도 명령은 <b>펄스</b>로 전달됩니다. 약 20 ms(1초에 50번)마다 짧게 HIGH 신호를 주는데, 그 길이가 길수록 큰 각도입니다. Servo 라이브러리의 기본 설정은 약 0.544 ms가 0도, 약 2.4 ms가 180도입니다. 펄스는 라이브러리가 대신 만들어 주므로 우리는 <code>write(90)</code>만 쓰면 됩니다.</p>
    <div class="note">명령한 90도는 <b>측정값이 아닙니다.</b> 조립 방향과 기계 오차 때문에 상판이 정확히 수평이 아닐 수 있으니 눈으로 확인합니다.</div>
    <h3>SG90 3개의 이름과 핀</h3>
-   <figure class="shot" style="max-width:260px"><img src="assets/img/sg90.jpg" width="500" height="501" loading="lazy" alt="파란색 SG90 서보모터. 위쪽에 흰 축이 있고 옆으로 갈색, 빨강, 주황 세 가닥 선이 나와 있다."><figcaption>SG90 서보모터: 몸체, 흰 축, 세 가닥 선</figcaption></figure>
+   <figure class="shot" style="max-width:260px"><img src="assets/img/sg90.jpg" width="500" height="501" alt="파란색 SG90 서보모터. 위쪽에 흰 축이 있고 옆으로 갈색, 빨강, 주황 세 가닥 선이 나와 있다."><figcaption>SG90 서보모터: 몸체, 흰 축, 세 가닥 선</figcaption></figure>
    <div class="scroll"><table class="stack"><thead><tr><th>이름</th><th>위치</th><th>신호 핀</th></tr></thead><tbody>
     <tr><td>A</td><td>상판 앞쪽</td><td>D8</td></tr><tr><td>B</td><td>뒤쪽 왼편</td><td>D10</td></tr><tr><td>C</td><td>뒤쪽 오른편</td><td>D11</td></tr>
    </tbody></table></div>
@@ -306,9 +359,21 @@ void loop() {
     <li>모니터를 닫고 <b>전원을 분리한 뒤</b> 영상을 멈춰 가며 조립합니다. 축을 손으로 억지로 돌리지 않습니다.</li>
    </ol>
    <div class="shots">
-    <figure class="shot"><img src="assets/img/kit-parts.jpg" width="1161" height="650" loading="lazy" alt="부품 소개 그림. 서보혼 3개, 원형혼 6개, 고무링 3개, SG90 서보모터 3개, 볼트 30mm 6개, 볼트 12mm 15개, 지지대 너트 50mm 6개, 지지대 볼트 5mm 6개, 너트 15개."><figcaption>조립 부품</figcaption></figure>
-    <figure class="shot"><img src="assets/img/kit-frames.jpg" width="1190" height="623" loading="lazy" alt="프레임 1부터 4까지 네 장의 육각형 판 그림. 판마다 구멍과 홈 모양이 다르다."><figcaption>프레임 1~4</figcaption></figure>
+    <figure class="shot"><img src="assets/img/kit-parts.jpg" width="1161" height="650" alt="부품 소개 그림. 서보혼 3개, 원형혼 6개, 고무링 3개, SG90 서보모터 3개, 볼트 30mm 6개, 볼트 12mm 15개, 지지대 너트 50mm 6개, 지지대 볼트 5mm 6개, 너트 15개."><figcaption>조립 부품</figcaption></figure>
+    <figure class="shot"><img src="assets/img/kit-frames.jpg" width="1190" height="623" alt="프레임 1부터 4까지 네 장의 육각형 판 그림. 판마다 구멍과 홈 모양이 다르다."><figcaption>프레임 1~4</figcaption></figure>
    </div>
+   <h3 id="s2-keys">더 해보기: 방향키로 서보 움직이기</h3>
+   <p>UNO는 노트북 키보드를 직접 읽지 못해요. 그래서 <b>Chrome 페이지가 방향키를 읽어 글자 하나를 USB로 보내고</b>, UNO 스케치가 그 글자를 받아 서보를 움직입니다. 엠블록 라이브 모드도 같은 원리예요.</p>
+   <ol class="steps">
+    <li>스케치를 업로드합니다: <a href="ai-pilot/sketches/02c_ServoUpDown/02c_ServoUpDown.ino" download>02c_ServoUpDown.ino</a> (↑ +10°, ↓ −5°) 또는 <a href="ai-pilot/sketches/02b_ServoKeys/02b_ServoKeys.ino" download>02b_ServoKeys.ino</a> (← → 5°씩, 서보 3개).</li>
+    <li>IDE 시리얼 모니터와 엠블록을 <b>모두 닫습니다.</b> COM 포트는 한 프로그램만 쓸 수 있어요.</li>
+    <li>아래 <b>서보 조종 페이지</b>를 Chrome으로 열고 UNO 연결 → 방향키를 누릅니다.</li>
+   </ol>
+   <div class="dl" style="margin:4px 0 16px">
+    <a class="main" href="ai-pilot/servo-updown.html"><b>↑↓ 서보 조종 페이지 열기</b><span>02c_ServoUpDown 업로드 후 · 서보 1개(D8) · ↑ +10° ↓ −5°</span></a>
+    <a class="main" href="ai-pilot/servo.html"><b>←→ 서보 3개 조종 페이지 열기</b><span>02b_ServoKeys 업로드 후 · A·B·C 고르기 · 5°씩</span></a>
+   </div>
+   <div class="note">"Failed to open serial port"가 나오면 다른 프로그램이 포트를 잡고 있는 거예요. IDE·엠블록·다른 탭을 모두 끄고 USB를 다시 꽂으세요.</div>
    <p><a href="https://www.youtube.com/watch?v=todfawLnLnA">시뮬레이터 조립 영상 보기 (YouTube)</a></p>
   </div>
   <div>
@@ -349,13 +414,13 @@ void setup() {
   noTone(BUZZER);         // 소리 끄기
 }
 void loop() {}</code></pre>
-   <figure class="shot"><img src="assets/img/buzzer-wiring.jpg" width="1200" height="411" loading="lazy" alt="부저 연결 그림. 부저의 긴 다리는 UNO 9번 핀에, 짧은 다리는 GND에 연결한다."><figcaption>부저 연결: 긴 다리 → D9, 짧은 다리 → GND</figcaption></figure>
+   <figure class="shot"><img src="assets/img/buzzer-wiring.jpg" width="1200" height="411" alt="부저 연결 그림. 부저의 긴 다리는 UNO 9번 핀에, 짧은 다리는 GND에 연결한다."><figcaption>부저 연결: 긴 다리 → D9, 짧은 다리 → GND</figcaption></figure>
    <p><code>//</code> 뒤는 <b>주석</b>으로, 사람이 읽으라고 쓴 메모라 실행되지 않습니다. 코드가 setup에 있으니 업로드 후 <b>한 번만</b> 울립니다. 다시 들으려면 리셋 버튼을 누릅니다.</p>
    <h3>네오픽셀: 번호와 RGB</h3>
    <p>네오픽셀은 LED마다 번호가 있어 하나씩 다른 색을 낼 수 있는 LED 줄입니다. 전선 쪽부터 0, 1, 2, 3번입니다. 색은 빨강(R)·초록(G)·파랑(B) 빛을 각각 0~255로 섞어 만듭니다. 연결은 5V, GND, 데이터 입력 DI → D7입니다.</p>
    <div class="shots">
-    <figure class="shot"><img src="assets/img/neopixel-wiring.jpg" width="1200" height="462" loading="lazy" alt="네오픽셀 연결 그림. 네오픽셀 +5V는 UNO 5V, DI는 7번 핀, GND는 GND에 연결한다."><figcaption>네오픽셀 연결: +5V → 5V, DI → D7, GND → GND</figcaption></figure>
-    <figure class="shot"><img src="assets/img/neopixel-numbers.jpg" width="1200" height="424" loading="lazy" alt="LED 네 개가 달린 네오픽셀 막대. 전선 쪽부터 0, 1, 2, 3번 숫자가 붙어 있다."><figcaption>전선 쪽부터 0, 1, 2, 3번</figcaption></figure>
+    <figure class="shot"><img src="assets/img/neopixel-wiring.jpg" width="1200" height="462" alt="네오픽셀 연결 그림. 네오픽셀 +5V는 UNO 5V, DI는 7번 핀, GND는 GND에 연결한다."><figcaption>네오픽셀 연결: +5V → 5V, DI → D7, GND → GND</figcaption></figure>
+    <figure class="shot"><img src="assets/img/neopixel-numbers.jpg" width="1200" height="424" alt="LED 네 개가 달린 네오픽셀 막대. 전선 쪽부터 0, 1, 2, 3번 숫자가 붙어 있다."><figcaption>전선 쪽부터 0, 1, 2, 3번</figcaption></figure>
    </div>
 <pre><code>#include &lt;Adafruit_NeoPixel.h&gt;
 Adafruit_NeoPixel pixels(4,7,NEO_GRB+NEO_KHZ800);
@@ -585,9 +650,16 @@ const byte BUZZER_PIN=9, PIXEL_PIN=7;</code></pre>
   <tr><td>AI가 학습 버튼을 못 누름</td><td>예시 30개 이상, 방향별 5개 이상인지. 중립도 모았는지</td></tr>
   <tr><td>CSV가 사라짐</td><td>새로고침하거나 창을 닫으면 지워짐. 게임마다 바로 저장</td></tr>
  </tbody></table></div>
- <p style="color:var(--mut);font-size:14px;margin-top:18px">원주고 AIoT 피지컬AI 수업 학생용 트레이닝 교실입니다. 실험 속 예시 데이터는 이해를 돕기 위해 만든 값이라 여러분의 실제 게임 결과와는 다릅니다. 막히는 부분은 수업 시간에 선생님께 질문하세요.</p>
+ <p style="color:var(--mut);font-size:14px;margin-top:18px">피지컬AI 수업 학생용 트레이닝 교실입니다. 실험 속 예시 데이터는 이해를 돕기 위해 만든 값이라 여러분의 실제 게임 결과와는 다릅니다. 막히는 부분은 수업 시간에 선생님께 질문하세요.</p>
 </div></section>
 
+<style>
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;border:2px solid var(--ink);background:var(--lemon);color:var(--ink);text-decoration:none;font-weight:800;font-size:12.5px;line-height:1.1;box-shadow:4px 4px 0 var(--ink);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s,visibility .2s}
+.totop b{font-size:20px;line-height:1}
+.totop.show{opacity:1;visibility:visible;transform:none}
+.totop:hover{background:var(--pink)}
+</style>
+<a href="#" class="totop" id="totop" aria-label="맨 위로 이동"><b aria-hidden="true">↑</b>TOP</a>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -709,6 +781,24 @@ $('chk').addEventListener('change',upC);upC();
 /* 용어 */
 const G=[['AIoT','AI(인공지능)와 IoT(사물인터넷)를 합친 것. 데이터로 판단하고 장치를 움직임'],['아두이노 UNO R3','작은 마이크로컨트롤러 보드. 프로그램을 넣으면 핀으로 장치를 제어'],['스케치','아두이노 프로그램. 확장자 .ino'],['업로드','노트북에서 만든 스케치를 UNO에 저장하는 것'],['핀','부품 선을 꽂는 구멍. 번호로 코드와 연결'],['HIGH / LOW','핀에 전기를 보냄(켜짐) / 안 보냄(꺼짐)'],['GND','전기의 기준점(0V). 모든 장치가 공유해야 함'],['ms','밀리초. 1000 ms = 1초'],['라이브러리','미리 만들어 둔 기능 묶음. #include로 불러옴'],['배열','같은 종류 값 여러 개를 번호로 담는 상자. 번호는 0부터'],['액추에이터','명령을 받아 움직이거나 빛·소리를 내는 출력 장치'],['서보모터','지정한 각도로 가서 멈추는 모터. 이 교구는 SG90 3개'],['혼','서보 축에 끼우는 작은 팔. 연결봉과 이어짐'],['주파수(Hz)','1초에 떨리는 횟수. 높을수록 높은 소리'],['RGB','빨강·초록·파랑 빛을 0~255로 섞어 색을 만드는 방식'],['시리얼 통신','USB 선으로 글자를 한 개씩 주고받는 방법'],['baud','통신 속도. 이 수업은 9600'],['포트(COM)','노트북이 UNO를 부르는 연결 이름'],['정규화','값의 범위를 비슷하게 맞춰 비교하기 쉽게 만드는 것'],['k-NN','가장 가까운 k개 예시의 다수결로 답을 고르는 머신러닝 방법'],['학습 데이터','AI가 배우는 예시. 이 수업에선 내 조종 기록'],['CSV','쉼표로 값을 나눈 텍스트 표 파일. 엑셀로 열 수 있음'],['피벗 테이블','기준별로 묶어 평균·합계를 자동 계산하는 엑셀 표'],['바이브코딩','원하는 기능을 말로 설명해 AI 도구와 함께 코드를 만드는 방식']];
 document.querySelector('#gloss tbody').innerHTML=G.map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td></tr>`).join('');
+
+/* 메뉴: 지금 보고 있는 내용 표시, 더보기 닫기 */
+const tabs=[...document.querySelectorAll('.nav .tabs a')];
+const secOf=a=>{const id=a.dataset.sec;if(id==='start')return['start','files'];return[id];};
+const spyIds=['start','files','s1','s2','s2-keys','s3','s4','s5','check','words','help'];
+const spy=()=>{let cur=null;for(const id of spyIds){const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<120)cur=id;}
+ let hit=null;if(cur==='s2-keys')hit=tabs.find(a=>a.dataset.sec==='s2-keys');else hit=tabs.find(a=>secOf(a).includes(cur));
+ tabs.forEach(a=>a.setAttribute('aria-current',a===hit?'true':'false'));
+ if(hit){const box=hit.parentElement,l=hit.offsetLeft-box.offsetLeft;if(l<box.scrollLeft||l+hit.offsetWidth>box.scrollLeft+box.clientWidth)box.scrollTo({left:l-20,behavior:RM?'auto':'smooth'});}};
+addEventListener('scroll',spy,{passive:true});spy();
+const more=$('more');more.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>more.open=false));
+document.addEventListener('click',e=>{if(more.open&&!more.contains(e.target))more.open=false;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&more.open){more.open=false;more.querySelector('summary').focus();}});
+
+/* 맨 위로 버튼 */
+const tt=$('totop');
+const upTT=()=>tt.classList.toggle('show',scrollY>600);addEventListener('scroll',upTT,{passive:true});upTT();
+tt.addEventListener('click',e=>{e.preventDefault();scrollTo({top:0,behavior:RM?'auto':'smooth'});history.replaceState(null,'',location.pathname);});
 }
 </script>
 </body>

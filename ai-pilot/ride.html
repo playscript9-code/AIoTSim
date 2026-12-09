@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>롤러코스터 라이드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* 1인칭 롤러코스터 화면 + 시뮬레이터 좌석 연동. 트레이닝 교실과 같은 파스텔 톤, 글자는 흰 바탕 위 짙은 잉크 */
+:root{color-scheme:light;--ink:#1f1b3a;--mut:#4a4663;--teal:#3a31b5;--acc:#b8420f;--line:#d9d5ec;--ok:#0d6b44;
+ --mint:#c9f1e2;--pink:#ffd6e5;--lemon:#fff0a8;--lav:#e4ddff;--sky:#d2e9ff;--peach:#ffdec9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:15.5px/1.6 "Pretendard Variable",Pretendard,"Malgun Gothic",system-ui,sans-serif;word-break:keep-all;background:linear-gradient(180deg,#fff 0%,#fff6fa 55%,#f3fbff 100%);min-height:100vh}
+a{color:var(--teal);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;padding:16px max(2vw,16px) 32px;max-width:1400px;margin:0 auto}
+@media(max-width:1000px){.app{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:28px;margin:0 0 10px;letter-spacing:-.03em;font-weight:800;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+h1 .t{background:var(--pink);padding:0 .2em;border-radius:.2em}
+h1 a{font-size:15px;font-weight:700}
+.stage{position:relative;border:2px solid var(--ink);border-radius:20px;overflow:hidden;box-shadow:6px 6px 0 var(--lav);background:#cfe8ff}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/10}
+.hud{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px}
+.hud div{background:#ffffffee;border:2px solid var(--ink);border-radius:12px;padding:4px 10px;font-size:13px;font-weight:700;color:var(--mut)}
+.hud b{display:block;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+.banner{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--lemon);border:2px solid var(--ink);border-radius:999px;padding:6px 18px;font-weight:800;font-size:18px;white-space:nowrap}
+.banner:empty{display:none}
+.warnbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#fff;border:2px dashed var(--acc);color:var(--acc);border-radius:999px;padding:6px 16px;font-weight:800;font-size:15px;white-space:nowrap}
+.warnbar:empty{display:none}
+.msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border:2px solid var(--ink);border-radius:18px;padding:18px 24px;text-align:center;box-shadow:5px 5px 0 var(--pink);max-width:88%}
+.msg b{display:block;font-size:22px;margin-bottom:4px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+button{font:inherit;min-height:46px;padding:8px 18px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-weight:800;cursor:pointer}
+button:hover:not(:disabled){background:var(--lemon)}
+button:disabled{opacity:.45;cursor:not-allowed;border-style:dashed}
+button.main{background:var(--ink);color:#fff}button.main:hover:not(:disabled){background:#3a3462}
+button.warn{background:var(--peach)}
+kbd{font:700 14px "JetBrains Mono",Consolas,monospace;border:1.5px solid var(--ink);border-bottom-width:3px;border-radius:6px;padding:1px 7px;background:#fff}
+.side{display:grid;gap:14px;align-content:start}
+.box{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:14px 16px}
+.box h2{font-size:17px;margin:0 0 10px;font-weight:800;display:inline-block;padding:0 .3em;border-radius:.25em;background:var(--lav)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+label{display:flex;gap:8px;align-items:center}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
+input[type=range]{width:100%;accent-color:var(--teal)}
+select{font:inherit;padding:6px 8px;border-radius:10px;border:2px solid var(--ink);background:#fff;min-height:40px}
+.status{padding:5px 12px;border-radius:999px;border:2px solid currentColor;font-weight:800}
+.seat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.seat div{border:2px solid var(--ink);border-radius:12px;padding:6px 8px;text-align:center;font-size:13px;font-weight:700;color:var(--mut)}
+.seat div:nth-child(1){background:var(--mint)}.seat div:nth-child(2){background:var(--sky)}.seat div:nth-child(3){background:var(--peach)}
+.seat b{display:block;font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.small{font-size:13.5px;color:var(--mut);margin:6px 0 0}
+.log{font:12.5px/1.5 "JetBrains Mono",Consolas,monospace;color:#e9e6ff;background:#1b1830;border:2px solid var(--ink);border-radius:10px;padding:6px 8px;margin-top:8px;max-height:90px;overflow:auto;white-space:pre-wrap}
+.how{margin-top:16px}
+.how p{margin:0 0 8px;max-width:70ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+ <main>
+  <h1><span class="t">롤러코스터 라이드</span> <a href="../index.html">← 트레이닝 교실</a><a href="index.html">시작하기</a></h1>
+  <div class="stage">
+   <canvas id="cv" width="1280" height="800" role="img" aria-label="1인칭 롤러코스터 화면. 레일이 앞으로 이어지고 오르막, 낙하, 커브를 지나갑니다."></canvas>
+   <div class="hud" aria-live="off"><div>속도<b id="hSpd">0 km/h</b></div><div>높이<b id="hAlt">0 m</b></div><div>진행<b id="hPrg">0%</b></div></div>
+   <div class="banner" id="banner" aria-live="polite"></div>
+   <div class="warnbar" id="warn" aria-live="polite"></div>
+   <div class="msg" id="msg"><b>탑승 준비</b>“라이드 시작”을 누르거나 <kbd>Space</kbd>를 누르세요.<br><kbd>↑</kbd> 가속 · <kbd>↓</kbd> 브레이크 · <kbd>Esc</kbd> 정지</div>
+  </div>
+  <div class="bar">
+   <button type="button" class="main" id="go">라이드 시작</button>
+   <button type="button" class="warn" id="stop" disabled>정지 (Esc)</button>
+   <span class="small" style="margin:0">↑ 가속 · ↓ 브레이크. 코스는 자동으로 달려요.</span>
+  </div>
+  <section class="box how" aria-labelledby="howT">
+   <h2 id="howT" style="background:var(--mint)">이 화면은 어떻게 시뮬레이터를 움직일까?</h2>
+   <p>화면 속 코스터가 <b>오르막</b>이면 좌석 앞쪽(A)이 올라가고, <b>내리막</b>이면 앞쪽이 내려가요. <b>오른쪽 커브</b>에서는 오른쪽(C)이 내려가고 왼쪽(B)이 올라가서 몸이 커브 안쪽으로 기울어요.</p>
+   <p>이 페이지가 0.1초마다 <code>M,A,B,C,모드</code> 명령을 USB로 보내고, UNO의 <b>RideController</b>가 받아서 서보 3개를 <b>1도씩 부드럽게</b> 따라가게 움직입니다. 낙하와 언덕에서는 네오픽셀이 초록으로 바뀌고 부저가 울려요.</p>
+  </section>
+ </main>
+
+ <aside class="side">
+  <section class="box" aria-labelledby="conT">
+   <h2 id="conT" style="background:var(--peach)">시뮬레이터 연결</h2>
+   <ol style="margin:0;padding-left:20px">
+    <li><a href="sketches/RideController/RideController.ino" download>RideController.ino</a>(라이드 전용)를 업로드하고 시리얼 모니터를 닫습니다.</li>
+    <li>UNO 연결 → 포트(예: COM8) 선택</li>
+    <li>조립·배선 확인 체크 → 라이드 시작 (모터는 자동으로 활성돼요)</li>
+   </ol>
+   <div class="row"><button type="button" class="main" id="conn">UNO 연결</button><span class="status" id="st" style="color:var(--mut)">연결 안 됨</span></div>
+   <label style="align-items:flex-start"><input type="checkbox" id="pre" style="margin-top:3px"> <span>조립 상태와 배선(A D8 · B D10 · C <b>D9</b>)을 확인했어요</span></label>
+   <p class="small" style="margin:2px 0 6px">임시: 직코베이직 서보 포트에 맞추느라 C를 D11 대신 <b>D9</b>에 연결한 상태예요. 부저는 D6(직코 내장)을 씁니다.</p>
+   <div class="row"><button type="button" id="arm" disabled>모터 활성</button><button type="button" class="warn" id="off" disabled>STOP</button></div>
+   <label><input type="checkbox" id="sync" checked> 라이드 움직임을 좌석에 반영</label>
+   <div class="log" id="log">UNO 메시지가 여기에 표시됩니다.</div>
+  </section>
+  <section class="box" aria-labelledby="seatT">
+   <h2 id="seatT" style="background:var(--sky)">좌석 움직임</h2>
+   <div class="seat"><div>A 앞<b id="sA">90°</b></div><div>B 뒤왼쪽<b id="sB">90°</b></div><div>C 뒤오른쪽<b id="sC">90°</b></div></div>
+   <label for="pow" style="margin-top:12px">움직임 세기: <b id="powV"></b></label>
+   <input type="range" id="pow" min="2" max="8" step="1" value="4">
+   <p class="small">처음에는 ±4도 이하로 시작하세요. 걸리거나 떨리면 바로 STOP.</p>
+   <label style="margin-top:10px;align-items:flex-start"><input type="checkbox" id="solo" style="margin-top:3px"> <span><b>서보만 따로 시험 중 (조립 전)</b><br><span class="small" style="margin:0">켜면 세기를 ±25도까지 올릴 수 있어요. <b style="color:var(--acc)">조립한 시뮬레이터에서는 켜지 마세요.</b></span></span></label>
+   <div class="row"><label for="dA">A</label><select id="dA"><option value="1">정방향</option><option value="-1">반대</option></select><label for="dB">B</label><select id="dB"><option value="1">정방향</option><option value="-1">반대</option></select><label for="dC">C</label><select id="dC"><option value="1">정방향</option><option value="-1">반대</option></select></div>
+   <p class="small">오르막에서 앞쪽이 내려가거나 커브에서 반대로 기울면 방향을 “반대”로 바꾸세요.</p>
+  </section>
+ </aside>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),W=cv.width,H=cv.height;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- 코스 만들기: 구간마다 커브(curve)와 높이 변화(dh) ---------- */
+const track=[];const labels=[];
+const ease=(a,b,t)=>a+(b-a)*(0.5-0.5*Math.cos(Math.PI*t));
+function add(n,c0,c1,h0,h1,label,kind){if(label)labels.push({at:track.length,label});for(let i=0;i<n;i++){const t=n>1?i/(n-1):1;track.push({curve:ease(c0,c1,t),dh:ease(h0,h1,t),kind:kind||''});}}
+add(24,0,0,0,0,'출발','station');
+add(10,0,0,0,.25,'체인 리프트','lift');add(56,0,0,.25,.25,null,'lift');add(12,0,0,.25,0,null,'lift');
+add(8,0,0,0,0,'꼭대기!');
+add(10,0,0,0,-.45,'낙하!','drop');add(30,0,0,-.45,-.45,null,'drop');add(12,0,0,-.45,0);
+add(14,0,.03,0,0,'오른쪽 커브');add(36,.03,.03,0,.06);add(14,.03,0,.06,0);
+for(let k=0;k<3;k++){add(12,0,0,0,.22,k?null:'에어타임 언덕');add(12,0,0,.22,-.22);add(10,0,0,-.22,0);}
+add(14,0,-.04,0,-.03,'왼쪽 나선');add(60,-.04,-.04,-.03,-.03);add(14,-.04,0,-.03,0);
+add(12,0,.035,0,0,'S자 커브');add(18,.035,-.035,0,0);add(12,-.035,0,0,0);
+add(14,0,0,0,.15);add(14,0,0,.15,-.15);
+add(36,0,0,0,0,'브레이크','brake');add(18,0,0,0,0,'도착','station');
+let yy=0;for(const s of track){s.y=yy;yy+=s.dh;}
+const minY=Math.min(...track.map(s=>s.y));track.forEach(s=>s.y-=minY);
+const N=track.length;
+
+/* ---------- 장면 소품 (고정 난수) ---------- */
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const props=[];for(let i=0;i<N;i+=3){if(rnd()<.55)props.push({at:i,side:rnd()<.5?-1:1,off:2.2+rnd()*6,kind:rnd()<.7?'tree':'tower',h:.8+rnd()*1.6,col:['#9ee6c4','#b9f0d6','#ffc6da','#cfc4ff'][Math.floor(rnd()*4)]});}
+const clouds=Array.from({length:9},()=>({x:rnd()*W*2,y:40+rnd()*170,s:.6+rnd()*1.1}));
+
+/* ---------- 상태 ---------- */
+let ride=null;const keys={up:false,down:false};let banner='';
+
+function segAt(z){return track[Math.max(0,Math.min(N-1,Math.floor(z)))];}
+function yAt(z){const i=Math.floor(z),f=z-i;const a=track[Math.max(0,Math.min(N-1,i))],b=track[Math.max(0,Math.min(N-1,i+1))];return a.y+(b.y-a.y)*f;}
+
+function seatWarn(){if(!$('sync').checked)return '좌석 반영이 꺼져 있어요';if(!connected)return '좌석이 움직이지 않아요: UNO 연결 필요';if(!$('pre').checked)return '좌석이 움직이지 않아요: 오른쪽 확인 체크 필요';return '';}
+function start(){if(ride)return;
+ if(connected&&$('pre').checked&&$('sync').checked&&!armed)send('ARM');
+ ride={z:0,v:0,heading:0,t:0,roll:0,pitch:0,fired:{},done:false};$('msg').hidden=true;$('go').disabled=true;$('stop').disabled=false;last=performance.now();requestAnimationFrame(frame);}
+function finish(text){if(!ride)return;ride=null;$('go').disabled=false;$('stop').disabled=true;sendStop();$('msg').hidden=false;$('msg').innerHTML='';const b=document.createElement('b');b.textContent=text;$('msg').append(b,document.createTextNode('다시 타려면 “라이드 시작”을 누르세요.'));banner='';$('banner').textContent='';$('warn').textContent='';seatUpdate();draw();}
+
+function step(dt){
+ const r=ride;r.t+=dt;const s=segAt(r.z);
+ if(s.kind==='lift'){r.v+=(6-r.v)*Math.min(1,dt*3);}
+ else if(s.kind==='station'&&r.z<24){r.v=Math.min(r.v+6*dt,6);}
+ else if(s.kind==='brake'){r.v=Math.max(4,r.v-14*dt);}
+ else{r.v+=-s.dh*55*dt-0.012*r.v*r.v*dt;if(keys.up)r.v+=9*dt;if(keys.down)r.v-=16*dt;r.v=Math.max(3,Math.min(36,r.v));}
+ if(s.kind==='station'&&r.z>N-18){r.v=Math.max(0,r.v-10*dt);}
+ r.z+=r.v*dt;r.heading+=s.curve*r.v*dt*0.9;
+ const tRoll=Math.max(-1,Math.min(1,s.curve*r.v*1.3)),tPitch=Math.max(-1,Math.min(1,s.dh*3.2));
+ r.roll+=(tRoll-r.roll)*Math.min(1,dt*4);r.pitch+=(tPitch-r.pitch)*Math.min(1,dt*5);
+ for(const l of labels){if(r.z>=l.at&&!r.fired[l.at]){r.fired[l.at]=1;banner=l.label;$('banner').textContent=l.label;setTimeout(()=>{if(banner===l.label){banner='';$('banner').textContent='';}},1800);if(l.label==='낙하!'||l.label==='에어타임 언덕')eventMode=2;}}
+ if(r.z>=N-2||(r.z>N-18&&r.v<=0.05))finish('도착! 즐거운 라이드였어요');
+}
+
+/* ---------- 그리기: 의사 3D ---------- */
+const DRAW=150,CAM_H=1.1,DEPTH=0.85;
+function draw(){
+ const r=ride||{z:0,v:0,heading:0,roll:0,pitch:0};
+ const base=Math.floor(r.z),frac=r.z-base,camY=yAt(r.z)+CAM_H;
+ const horizon=H*0.45+r.pitch*H*0.07;
+ ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-r.roll*0.22);ctx.translate(-W/2,-H/2);
+ // 하늘
+ const g=ctx.createLinearGradient(0,-200,0,horizon);g.addColorStop(0,'#bfe3ff');g.addColorStop(1,'#ffe6f0');ctx.fillStyle=g;ctx.fillRect(-200,-300,W+400,horizon+300);
+ ctx.fillStyle='#fff3a6';ctx.beginPath();ctx.arc(W*0.8-(r.heading*120%W),horizon-210,60,0,7);ctx.fill();
+ ctx.fillStyle='#ffffff';for(const c of clouds){const x=((c.x-r.heading*260*c.s)%(W*2)+W*2)%(W*2)-W*0.3;ctx.globalAlpha=.85;ctx.beginPath();ctx.ellipse(x,horizon-c.y,70*c.s,22*c.s,0,0,7);ctx.ellipse(x+40*c.s,horizon-c.y-12*c.s,46*c.s,20*c.s,0,0,7);ctx.fill();}ctx.globalAlpha=1;
+ // 먼 산
+ for(let layer=0;layer<2;layer++){ctx.fillStyle=layer?'#cdeedd':'#e2d9ff';ctx.beginPath();ctx.moveTo(-200,horizon+2);const sh=r.heading*(layer?180:90);for(let x=-200;x<=W+200;x+=40){const k=(x+sh)*0.006+layer*3;ctx.lineTo(x,horizon-(layer?40:70)-Math.sin(k)*(layer?26:40)-Math.sin(k*2.7)*12);}ctx.lineTo(W+200,horizon+2);ctx.fill();}
+ // 땅
+ ctx.fillStyle='#c9f1e2';ctx.fillRect(-200,horizon,W+400,H);
+ // 레일 투영
+ const pts=[];let x=0,dx=-segAt(r.z).curve*frac;
+ for(let n=1;n<DRAW;n++){const i=base+n;if(i>=N)break;const s=track[i];const wz=n-frac;x+=dx;dx+=s.curve;
+  const sc=DEPTH/wz;const sx=W/2+x*sc*W*0.5,sy=horizon-(s.y-camY)*sc*H*0.5,gy=horizon-(-0.6-camY)*sc*H*0.5;
+  pts.push({sx,sy,gy,sc,i,w:0.55*sc*W*0.5});}
+ // 언덕 너머 가리기: 가까운 것부터 보면서 화면에서 더 위로 올라온 점만 보이게
+ let clip=H*2;for(const p of pts){p.vis=p.sy<clip+1;if(p.vis)clip=Math.min(clip,p.sy);}
+ // 소품 (먼 것부터)
+ for(let k=pts.length-1;k>=0;k--){const p=pts[k];if(!p.vis)continue;
+  for(const pr of props){if(pr.at!==p.i)continue;const px=p.sx+pr.side*pr.off*p.sc*W*0.5,ph=pr.h*p.sc*H*0.5,pw=.5*p.sc*W*0.5;if(px<-100||px>W+100)continue;
+   if(pr.kind==='tree'){ctx.fillStyle='#8a7a9e';ctx.fillRect(px-pw*.12,p.gy-ph*.4,pw*.24,ph*.4);ctx.fillStyle=pr.col;ctx.beginPath();ctx.ellipse(px,p.gy-ph*.75,pw*.7,ph*.5,0,0,7);ctx.fill();}
+   else{ctx.fillStyle=pr.col;ctx.fillRect(px-pw*.35,p.gy-ph*1.6,pw*.7,ph*1.6);ctx.fillStyle='#ffffffaa';ctx.fillRect(px-pw*.2,p.gy-ph*1.4,pw*.4,ph*.25);}}}
+ // 기둥, 침목, 레일
+ for(let k=pts.length-1;k>=0;k--){const p=pts[k];if(!p.vis||p.sy<-50||p.sy>H*2)continue;
+  if(p.i%4===0&&p.gy>p.sy+2){ctx.strokeStyle='#bdb3ee';ctx.lineWidth=Math.max(1,p.sc*28);ctx.beginPath();ctx.moveTo(p.sx-p.w*.9,p.sy);ctx.lineTo(p.sx-p.w*.9,p.gy);ctx.moveTo(p.sx+p.w*.9,p.sy);ctx.lineTo(p.sx+p.w*.9,p.gy);ctx.stroke();}
+  ctx.strokeStyle=track[p.i].kind==='lift'?'#ffb3cf':(track[p.i].kind==='brake'?'#ffd38a':'#ffc6da');ctx.lineWidth=Math.max(1,p.sc*20);ctx.beginPath();ctx.moveTo(p.sx-p.w*1.15,p.sy);ctx.lineTo(p.sx+p.w*1.15,p.sy);ctx.stroke();}
+ for(const side of[-1,1]){ctx.strokeStyle='#6f5fe0';ctx.lineCap='round';for(let k=pts.length-1;k>0;k--){const a=pts[k],b=pts[k-1];if(!a.vis||!b.vis)continue;ctx.lineWidth=Math.max(2,b.sc*16);ctx.beginPath();ctx.moveTo(a.sx+side*a.w,a.sy);ctx.lineTo(b.sx+side*b.w,b.sy);ctx.stroke();}}
+ ctx.restore();
+ // 코스터 앞부분 (내 자리)
+ ctx.save();ctx.translate(W/2,H);ctx.rotate(-r.roll*0.06);
+ ctx.fillStyle='#ff9bbd';ctx.strokeStyle='#1f1b3a';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-360,0);ctx.quadraticCurveTo(-320,-150,-150,-170);ctx.lineTo(150,-170);ctx.quadraticCurveTo(320,-150,360,0);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#fff0a8';ctx.beginPath();ctx.roundRect(-210,-150,420,46,20);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#1f1b3a';ctx.font='800 26px Pretendard,sans-serif';ctx.textAlign='center';ctx.fillText('AI PILOT',0,-118);
+ ctx.restore();
+ // 속도선
+ if(ride&&ride.v>20&&!RM){ctx.strokeStyle='#ffffff99';ctx.lineWidth=3;for(let i=0;i<14;i++){const a=i/14*Math.PI*2+ride.t*3;const r1=200+((ride.t*900+i*97)%420);ctx.beginPath();ctx.moveTo(W/2+Math.cos(a)*r1,horizon+Math.sin(a)*r1*.6);ctx.lineTo(W/2+Math.cos(a)*(r1+60),horizon+Math.sin(a)*(r1+60)*.6);ctx.stroke();}}
+ // HUD
+ $('hSpd').textContent=Math.round(r.v*3)+' km/h';$('hAlt').textContent=Math.round(yAt(r.z)*2)+' m';$('hPrg').textContent=Math.min(100,Math.round(r.z/N*100))+'%';
+}
+let last=0;
+function frame(now){if(!ride)return;let dt=Math.min(0.05,(now-last)/1000);last=now;
+ while(dt>0&&ride){const s=Math.min(dt,1/60);step(s);dt-=s;}
+ draw();seatUpdate();if(ride)requestAnimationFrame(frame);}
+
+/* ---------- 좌석 각도 계산 ---------- */
+let seat=[90,90,90],eventMode=0;
+function seatUpdate(){const r=ride;$('warn').textContent=r?(seatWarn()||(!armed&&$('sync').checked?'모터 활성 기다리는 중…':'')):'';if(!r){seat=[90,90,90];showSeat();return;}
+ const m=+$('pow').value,p=r.pitch*m,ro=r.roll*m;
+ const dA=+$('dA').value,dB=+$('dB').value,dC=+$('dC').value,cl=v=>Math.round(Math.max(90-m,Math.min(90+m,v)));
+ seat=[cl(90+dA*p),cl(90+dB*(-p*0.5+ro)),cl(90+dC*(-p*0.5-ro))];showSeat();}
+function showSeat(){$('sA').textContent=seat[0]+'°';$('sB').textContent=seat[1]+'°';$('sC').textContent=seat[2]+'°';}
+const powV=()=>$('powV').textContent='±'+$('pow').value+'°'+(+$('pow').value>8?' (서보 단독 시험)':'');$('pow').oninput=powV;powV();
+const limitFor=()=>$('solo').checked?Math.max(10,+$('pow').value+2):10;
+function applySolo(){const s=$('solo').checked;$('pow').max=s?25:8;if(!s&&+$('pow').value>8)$('pow').value=8;if(s&&+$('pow').value<12)$('pow').value=15;powV();if(writer&&connected)send('L,'+limitFor());}
+$('solo').onchange=applySolo;$('pow').addEventListener('change',()=>{if(writer&&connected&&$('solo').checked)send('L,'+limitFor());});
+
+/* ---------- USB 시리얼 (GameController와 같은 명령) ---------- */
+let port=null,writer=null,connected=false,armed=false;const enc=new TextEncoder();
+function log(s){const l=$('log');l.textContent=(l.textContent+'\n'+s).split('\n').slice(-7).join('\n').trim();l.scrollTop=l.scrollHeight;}
+function ui(){$('st').textContent=!connected?(writer?'응답 기다리는 중':'연결 안 됨'):armed?'모터 활성':'연결됨 · 모터 비활성';$('st').style.color=!connected?'var(--mut)':armed?'var(--acc)':'var(--ok)';
+ $('arm').disabled=!connected||armed||!$('pre').checked;$('off').disabled=!connected;}
+async function send(line){if(!writer)return;try{await writer.write(enc.encode(line+'\n'));}catch(e){log('보내기 실패: '+e.message);}}
+function sendStop(){if(writer){send('STOP');}armed=false;ui();}
+setInterval(()=>{if(!ride||!writer||!armed||!$('sync').checked)return;const m=eventMode||0;eventMode=0;send(`M,${seat[0]},${seat[1]},${seat[2]},${m}`);},100);
+function onLine(l){log('UNO: '+l);if(l==='READY')send('PING');if(l==='OK PING')connected=true;if(l==='OK ARM'){armed=true;send('L,'+limitFor());}if(l==='OK STOP')armed=false;ui();}
+async function readLoop(){const dec=new TextDecoder();let buf='';
+ try{const rd=port.readable.getReader();for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value);let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(line)onLine(line);}}}
+ catch(e){log('읽기 오류: '+e.message);}connected=false;armed=false;writer=null;ui();log('연결이 끊어졌습니다.');}
+$('conn').onclick=async()=>{$('conn').blur();
+ if(!('serial' in navigator)){log('이 브라우저는 USB 연결을 지원하지 않습니다. 데스크톱 Chrome으로 여세요.');return;}
+ if(port&&port.readable){log('이미 UNO에 연결되어 있어요.');return;}
+ let p;try{p=await navigator.serial.requestPort();}catch(e){log('포트를 고르지 않았어요.');return;}
+ try{await p.open({baudRate:9600});}catch(e){if(!(e.name==='InvalidStateError'&&p.readable)){log('연결 실패: COM 포트를 다른 프로그램이 쓰고 있어요. IDE 시리얼 모니터, 엠블록, 다른 탭의 게임·서보 페이지를 닫고 USB를 다시 꽂으세요.');return;}}
+ port=p;writer=port.writable.getWriter();ui();log('포트 열림. UNO 응답을 기다립니다...');readLoop();
+ let n=0;const pi=setInterval(()=>{if(connected||!writer||++n>8){clearInterval(pi);if(!connected&&writer)log('응답이 없어요. RideController.ino를 업로드했는지 확인하세요.');return;}send('PING');},700);};
+$('pre').onchange=()=>{ui();if(ride&&connected&&$('pre').checked&&$('sync').checked&&!armed)send('ARM');};
+$('sync').onchange=()=>{if(ride&&connected&&$('pre').checked&&$('sync').checked&&!armed)send('ARM');};$('arm').onclick=()=>send('ARM');$('off').onclick=()=>sendStop();
+addEventListener('pagehide',()=>{try{writer&&writer.releaseLock();port&&port.close();}catch(e){}});
+
+/* ---------- 조작 ---------- */
+$('go').onclick=()=>{$('go').blur();start();};$('stop').onclick=()=>finish('라이드를 멈췄어요');
+addEventListener('keydown',e=>{if(e.target.closest('input,select'))return;
+ if(e.key==='ArrowUp'){keys.up=true;e.preventDefault();}
+ else if(e.key==='ArrowDown'){keys.down=true;e.preventDefault();}
+ else if(e.key===' '){e.preventDefault();if(!ride)start();}
+ else if(e.key==='Escape'&&ride)finish('라이드를 멈췄어요');});
+addEventListener('keyup',e=>{if(e.key==='ArrowUp')keys.up=false;if(e.key==='ArrowDown')keys.down=false;});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ride)finish('다른 창으로 이동해서 멈췄어요');});
+
+draw();ui();showSeat();
+}
+</script>
+</body>
+</html>

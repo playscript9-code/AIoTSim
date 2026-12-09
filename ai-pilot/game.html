@@ -258,9 +258,13 @@ function onLine(l){log('UNO: '+l);
  if(l==='OK PING'){connected=true;setButtons();}
  if(l==='OK ARM'){armed=true;setButtons();}
  if(l==='OK STOP'){armed=false;setButtons();}}
-$('btnConn').onclick=async()=>{
+$('btnConn').onclick=async()=>{$('btnConn').blur();
  if(!('serial' in navigator)){log('이 브라우저는 USB 연결을 지원하지 않습니다. 데스크톱 Chrome으로 여세요.');return;}
- try{port=await navigator.serial.requestPort();await port.open({baudRate:9600});writer=port.writable.getWriter();log('포트 열림. UNO 응답을 기다립니다...');readLoop();
+ if(port&&port.readable){log('이미 UNO에 연결되어 있어요.');return;}
+ const busy='COM 포트를 다른 프로그램이 쓰고 있어요. Arduino IDE 시리얼 모니터, 엠블록(mLink 포함), 다른 Chrome 탭의 게임·서보 페이지를 모두 닫고 USB를 다시 꽂은 뒤 시도하세요.';
+ let p;try{p=await navigator.serial.requestPort();}catch(e){log('포트를 고르지 않았어요.');return;}
+ try{await p.open({baudRate:9600});}catch(e){if(!(e.name==='InvalidStateError'&&p.readable)){log('연결 실패: '+busy);return;}}
+ port=p;try{writer=port.writable.getWriter();log('포트 열림. UNO 응답을 기다립니다...');readLoop();
   let tries=0;const ping=setInterval(()=>{if(connected||!writer||++tries>8){clearInterval(ping);if(!connected&&writer)log('응답이 없습니다. GameController.ino를 업로드했는지, 시리얼 모니터를 닫았는지 확인하세요.');return;}serialSend('PING');},700);}
  catch(e){log('연결 실패: '+e.message+' (IDE 시리얼 모니터를 닫았는지 확인)');}};
 $('btnArm').onclick=()=>serialSend('ARM');
@@ -279,6 +283,7 @@ $('csvEx').onclick=()=>download('training_examples.csv',['target_error','lateral
 setButtons();updCounts();drawFrame(null);hud();
 window.__pilot={start,finish,state:()=>({game,runs,examples,model})};
 }
+addEventListener('pagehide',()=>{try{writer&&writer.releaseLock();port&&port.close();}catch(e){}});
 </script>
 </body>
 </html>
