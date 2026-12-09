@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 파일럿 게임</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* 트레이닝 교실과 같은 파스텔 롤러코스터 톤. 게임 화면만 어둡게, 글자는 모두 대비 7:1 이상 */
+:root{color-scheme:light;--bg:#fff;--panel:#fff;--line:#1f1b3a;--ink:#1f1b3a;--mut:#4a4663;--teal:#3a31b5;--acc:#b8420f;--ok:#0d6b44;--no:#a8231b;--ai:#5b2bb5;
+ --mint:#c9f1e2;--pink:#ffd6e5;--lemon:#fff0a8;--lav:#e4ddff;--sky:#d2e9ff;--peach:#ffdec9}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;color:var(--ink);font:15.5px/1.55 "Pretendard Variable",Pretendard,"Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+body{background:linear-gradient(180deg,#fff 0%,#fff6fa 50%,#f3fbff 100%);min-height:100vh}
+a{color:var(--teal);text-underline-offset:3px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;padding:16px max(2vw,16px);max-width:1320px;margin:0 auto}
+@media(max-width:1000px){.app{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:26px;margin:0 0 10px;letter-spacing:-.03em;font-weight:800;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+h1 .t{background:var(--lemon);padding:0 .2em;border-radius:.2em}
+h1 a{font-size:15px;font-weight:700}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.hud div{border:2px solid var(--ink);border-radius:14px;padding:6px 12px;color:var(--mut);font-size:13px;font-weight:600}
+.hud div:nth-child(1){background:var(--lav)}.hud div:nth-child(2){background:var(--mint)}.hud div:nth-child(3){background:var(--lemon)}.hud div:nth-child(4){background:var(--pink)}
+.hud b{display:block;color:var(--ink);font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.stage{position:relative;background:#0b1024;border:2px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:6px 6px 0 var(--sky)}
+canvas{display:block;width:100%;height:auto;aspect-ratio:600/700;max-height:calc(100vh - 200px);object-fit:contain}
+.msg{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:16px;padding:16px 22px;text-align:center;max-width:86%;box-shadow:5px 5px 0 var(--pink)}
+.msg b{font-size:21px;display:block;margin-bottom:4px}
+.ai{margin-top:12px;padding:10px 14px;border-radius:14px;background:#fff;border:2px solid var(--ink);min-height:44px}
+.side{display:grid;gap:14px;align-content:start}
+.box{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:14px 16px}
+.box:nth-child(1){box-shadow:5px 5px 0 var(--mint)}.box:nth-child(2){box-shadow:5px 5px 0 var(--lav)}.box:nth-child(3){box-shadow:5px 5px 0 var(--peach)}.box:nth-child(4){box-shadow:5px 5px 0 var(--sky)}
+.box h2{font-size:17px;margin:0 0 10px;font-weight:800;display:inline-block;padding:0 .3em;border-radius:.25em}
+.box:nth-child(1) h2{background:var(--mint)}.box:nth-child(2) h2{background:var(--lav)}.box:nth-child(3) h2{background:var(--peach)}.box:nth-child(4) h2{background:var(--sky)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+button{font:inherit;min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;font-weight:800}
+button:hover:not(:disabled){background:var(--lemon)}
+button:disabled{opacity:.45;cursor:not-allowed;border-style:dashed}
+#btnKey,#btnConn{background:var(--ink);color:#fff}#btnKey:hover:not(:disabled),#btnConn:hover:not(:disabled){background:#3a3462}
+button.warn{background:var(--peach)}
+button.ai{background:var(--lav);margin:0}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+input[type=number]{width:90px;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--teal)}
+select{font:inherit;padding:6px 8px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);min-height:40px}
+label{display:flex;gap:8px;align-items:center;min-height:32px}
+.small{font-size:13.5px;color:var(--mut)}
+.cnt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.cnt div{background:#faf8ff;border:1.5px solid var(--ink);border-radius:10px;padding:4px 8px;font-size:12.5px;color:var(--mut);font-weight:600}
+.cnt b{display:block;color:var(--ink);font-size:19px;font-weight:800}
+.status{padding:6px 12px;border-radius:999px;background:#fff;border:2px solid currentColor;font-weight:800}
+details{border:1.5px dashed var(--ink);border-radius:12px;padding:0 12px;margin:10px 0}
+details summary{cursor:pointer;font-weight:800;margin:10px 0;min-height:24px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.grid3 button{padding:4px;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th{background:var(--sky)}
+th,td{padding:4px 6px;border-bottom:1px solid #d9d5ec;text-align:right}
+th:nth-child(2),td:nth-child(2){text-align:left}
+.tbl{max-height:190px;overflow:auto;border:1.5px solid var(--ink);border-radius:10px}
+.log{font-family:"JetBrains Mono",Consolas,monospace;font-size:12.5px;color:#e9e6ff;max-height:84px;overflow:auto;white-space:pre-wrap;background:#1b1830;border:2px solid var(--ink);border-radius:10px;padding:6px 8px;margin-top:8px;min-height:30px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+ <main>
+  <h1><span class="t">AI 파일럿 게임</span> <a href="../index.html">← 트레이닝 교실</a><a href="index.html">시작하기</a></h1>
+  <div class="hud"><div>코스 번호<b id="hSeed">1</b></div><div>점수<b id="hScore">0</b></div><div>남은 시간<b id="hTime">45.0</b></div><div>충돌<b id="hMiss">0</b></div></div>
+  <div class="stage"><canvas id="cv" width="600" height="700"></canvas><div class="msg" id="msg"><b>준비</b>코스 번호를 정하고 “키보드 게임 시작”을 누르세요.<br>← → 또는 A / D 로 초록 통로를 통과합니다.</div></div>
+  <div class="ai" id="aiInfo">AI 판단: 학습 전입니다.</div>
+ </main>
+
+ <aside class="side">
+  <section class="box">
+   <h2>게임</h2>
+   <div class="row"><label for="seed">코스 번호</label><input type="number" id="seed" value="1" min="1" max="999"></div>
+   <div class="row"><button id="btnKey">키보드 게임 시작</button><button id="btnStop" class="warn" disabled>정지 (Esc)</button></div>
+   <p class="small" style="margin:4px 0 0">45초 동안 통과 10점, 통과 실패는 충돌 1회. 게임 중 다른 창으로 가거나 Esc를 누르면 중단 기록이 됩니다.</p>
+  </section>
+
+  <section class="box">
+   <h2>학습</h2>
+   <label><input type="checkbox" id="collect" checked> 학습 예시 수집 (키보드 게임 중)</label>
+   <div class="cnt"><div>왼쪽<b id="cL">0</b></div><div>중립<b id="cN">0</b></div><div>오른쪽<b id="cR">0</b></div><div>모델<b id="cM">0</b></div></div>
+   <div class="row"><button id="btnTrain">수집한 예시로 학습</button><button id="btnAI" class="ai" disabled>AI 게임 시작</button></div>
+   <div class="row"><button id="btnClear" class="warn">수집 예시 지우기</button></div>
+   <p class="small" id="trainMsg" style="margin:4px 0 0">학습 조건: 총 30개 이상, 방향별 5개 이상. 모델은 저장되지 않으니 창을 닫으면 다시 학습합니다.</p>
+  </section>
+
+  <section class="box">
+   <h2>교구 연결</h2>
+   <div class="row"><button id="btnConn">UNO 연결</button><span class="status" id="uno">연결 안 됨</span></div>
+   <details id="testBox">
+    <summary>배선 확인과 개별 모터 시험</summary>
+    <label><input type="checkbox" class="pre"> 신호선 A D8 · B D10 · C D11, 공통 GND 확인</label>
+    <label><input type="checkbox" class="pre"> 교구의 기존 전원 구성 확인</label>
+    <label><input type="checkbox" class="pre"> 90도 기준으로 조립했고 걸리는 곳이 없음</label>
+    <div class="row"><button id="btnArm" disabled>모터 활성</button><button id="btnOff" class="warn" disabled>STOP</button></div>
+    <div class="grid3" id="tests">
+     <button data-m="0" data-d="2" disabled>A +2°</button><button data-m="1" data-d="2" disabled>B +2°</button><button data-m="2" data-d="2" disabled>C +2°</button>
+     <button data-m="0" data-d="-2" disabled>A −2°</button><button data-m="1" data-d="-2" disabled>B −2°</button><button data-m="2" data-d="-2" disabled>C −2°</button>
+    </div>
+    <p class="small" style="margin:6px 0">한 모터만 작게 움직였다가 0.7초 뒤 중심으로 돌아오면 정상입니다. 걸림, 진동, 과한 힘이 있으면 STOP을 누르고 선생님께 알립니다.</p>
+    <div class="row"><label for="dirB">B 방향</label><select id="dirB"><option value="1">정방향</option><option value="-1">반대</option></select><label for="dirC">C 방향</label><select id="dirC"><option value="1">정방향</option><option value="-1">반대</option></select></div>
+   </details>
+   <label><input type="checkbox" id="reflect" disabled> 게임 움직임을 교구에 반영</label>
+   <p class="small" style="margin:4px 0 0">게임이 끝날 때마다 모터 활성은 해제됩니다. 다음 게임 전에 다시 “모터 활성”을 누르세요.</p>
+   <div class="log" id="log">UNO 메시지가 여기에 표시됩니다.</div>
+  </section>
+
+  <section class="box">
+   <h2>결과 저장</h2>
+   <div class="tbl"><table><thead><tr><th>run</th><th>mode</th><th>seed</th><th>점수</th><th>충돌</th><th>완료</th></tr></thead><tbody id="runs"></tbody></table></div>
+   <div class="row"><button id="csvRes">게임 결과 CSV</button><button id="csvTrace">상세 기록 CSV</button><button id="csvEx">학습 예시 CSV</button></div>
+   <p class="small" style="margin:4px 0 0">기록은 이 창의 메모리에만 있습니다. 창을 닫거나 새로고침하기 전에 저장하세요.</p>
+  </section>
+ </aside>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const W=600,H=700,SHIP_Y=620,DUR=45,SPEED=165,SPACING=190,GAP=115,VMAX=420,ACC=1500,K=5;
+const cv=$('cv'),ctx=cv.getContext('2d');
+
+/* ---------- 상태 ---------- */
+let runs=[],trace=[],examples=[],model=[],runId=0;
+let game=null;            // 진행 중인 게임
+const keys={l:false,r:false};
+
+/* ---------- 코스 만들기 (같은 번호 = 같은 코스) ---------- */
+const rng=s=>{let a=s>>>0||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};};
+function makeCourse(seed){const r=rng(seed*9973+7);const g=[];let x=300;for(let i=0;i<60;i++){x=Math.max(90,Math.min(510,x+(r()*2-1)*230));g.push({x,y:280-i*SPACING,done:false,res:0});}return g;}
+
+/* ---------- 특징값 ---------- */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function nextGate(g){return g.gates.find(t=>!t.done);}
+function features(g){const t=nextGate(g);if(!t)return[0,g.v/VMAX,1];return[clamp((t.x-g.x)/300,-1,1),clamp(g.v/VMAX,-1,1),clamp((SHIP_Y-t.y)/H,0,1)];}
+
+/* ---------- k-NN ---------- */
+function knn(f){const nn=model.map(e=>({e,d:Math.hypot(e[0]-f[0],e[1]-f[1],e[2]-f[2])})).sort((a,b)=>a.d-b.d).slice(0,K);
+ const c={'-1':0,'0':0,'1':0};nn.forEach(n=>c[n.e[3]]++);let best=null;
+ for(const n of nn){const a=n.e[3];if(best===null||c[a]>c[best])best=a;} // 동점이면 가장 가까운 예시 쪽
+ return{action:best,votes:c[best],n:nn.length,c};}
+const NAME={'-1':'왼쪽','0':'중립','1':'오른쪽'};
+
+/* ---------- 게임 진행 ---------- */
+function start(mode){
+ if(game)return;
+ const seed=clamp(parseInt($('seed').value)||1,1,999);$('seed').value=seed;
+ if(mode==='ai'&&!model.length)return;
+ runId++;game={mode,seed,run:runId,t:0,x:300,v:0,passes:0,misses:0,gates:makeCourse(seed),act:0,acc:0,ai:null,flash:0,flashCol:'',flashTxt:''};
+ keys.l=keys.r=false;hideMsg();setButtons();
+ if(mode==='ai'){game.ai=knn(features(game));game.act=game.ai.action;}
+ last=performance.now();requestAnimationFrame(frame);cv.focus?.();
+}
+function finish(completed){
+ if(!game)return;const g=game;game=null;
+ runs.push({run_id:g.run,mode:g.mode,seed:g.seed,duration_s:+g.t.toFixed(1),passes:g.passes,misses:g.misses,score:g.passes*10,training_count:model.length,completed:completed?1:0});
+ serialSend('STOP');armed=false;setButtons();renderRuns();drawFrame(null);
+ showMsg(completed?'완료':'중단 기록',completed?`점수 ${g.passes*10}점 · 통과 ${g.passes} · 충돌 ${g.misses}`:'다른 창으로 이동했거나 정지했습니다. 분석에서는 completed=0으로 구분됩니다.');
+}
+function step(dt){
+ const g=game;g.t+=dt;
+ const a=g.act;
+ if(a!==0)g.v+=a*ACC*dt;else g.v*=Math.exp(-7*dt);
+ g.v=clamp(g.v,-VMAX,VMAX);g.x+=g.v*dt;
+ if(g.x<24){g.x=24;g.v=0;}if(g.x>576){g.x=576;g.v=0;}
+ for(const t of g.gates){t.y+=SPEED*dt;if(!t.done&&t.y>=SHIP_Y){t.done=true;if(Math.abs(g.x-t.x)<=GAP/2){g.passes++;t.res=1;event(2);}else{g.misses++;t.res=-1;event(3);}}}
+ g.acc+=dt;if(g.acc>=0.1){g.acc-=0.1;sample();}
+ if(g.flash>0)g.flash-=dt;
+ if(g.t>=DUR){g.t=DUR;finish(true);}
+}
+function keyAction(){return keys.l&&!keys.r?-1:keys.r&&!keys.l?1:0;}
+function sample(){
+ const g=game,f=features(g);
+ if(g.mode==='keyboard'){g.act=keyAction();if($('collect').checked){examples.push([+f[0].toFixed(4),+f[1].toFixed(4),+f[2].toFixed(4),g.act,g.seed]);updCounts();}}
+ else{g.ai=knn(f);g.act=g.ai.action;showAI();}
+ trace.push([g.run,g.mode,g.seed,+g.t.toFixed(1),+f[0].toFixed(4),+f[1].toFixed(4),+f[2].toFixed(4),g.act,g.passes,g.misses]);
+ sendMove(0);
+}
+function event(m){const g=game;g.flash=0.45;g.flashCol=m===2?'#4fd39a':'#ff5a4a';g.flashTxt=m===2?'✓ 통과 +10':'✗ 충돌';sendMove(m);}
+
+/* ---------- 그리기 ---------- */
+const stars=Array.from({length:90},(_,i)=>{const r=rng(i+1);return[r()*W,r()*H,r()*1.6+0.4];});
+function drawFrame(g){
+ ctx.fillStyle='#050912';ctx.fillRect(0,0,W,H);
+ const off=g?g.t*SPEED*0.3:0;ctx.fillStyle='#8fb3ff';
+ for(const s of stars){ctx.globalAlpha=0.35+s[2]/4;ctx.fillRect(s[0],(s[1]+off*s[2])%H,s[2],s[2]);}ctx.globalAlpha=1;
+ if(!g)return;
+ for(const t of g.gates){if(t.y<-30||t.y>H+30)continue;const l=t.x-GAP/2,r=t.x+GAP/2;
+  ctx.fillStyle=t.res===-1?'#5a2630':'#3a4a66';ctx.fillRect(0,t.y-8,l,16);ctx.fillRect(r,t.y-8,W-r,16);
+  ctx.fillStyle=t.res===1?'#4fd39a':t.res===-1?'#ff5a4a':'#2ee08c';ctx.globalAlpha=t.done?0.35:0.9;ctx.fillRect(l,t.y-3,GAP,6);ctx.globalAlpha=1;if(t.res){ctx.font='800 20px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(t.res===1?'✓':'✗',t.x,t.y-14);ctx.textAlign='left';}}
+ if(g.flash>0){ctx.fillStyle=g.flashCol;ctx.globalAlpha=Math.min(.3,g.flash);ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;ctx.font='800 34px Pretendard,sans-serif';ctx.textAlign='center';ctx.lineWidth=6;ctx.strokeStyle='#0b1024';ctx.strokeText(g.flashTxt,W/2,90);ctx.fillStyle='#ffffff';ctx.fillText(g.flashTxt,W/2,90);ctx.textAlign='left';}
+ const x=g.x,y=SHIP_Y,tilt=g.v/VMAX*0.35;ctx.save();ctx.translate(x,y);ctx.rotate(tilt);
+ ctx.fillStyle=g.mode==='ai'?'#b07cff':'#2bb7bf';ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(20,18);ctx.lineTo(0,10);ctx.lineTo(-20,18);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#ff6a2b';ctx.beginPath();ctx.moveTo(-7,14);ctx.lineTo(0,26+Math.random()*8);ctx.lineTo(7,14);ctx.fill();ctx.restore();
+ if(g.mode==='ai'){ctx.fillStyle='#c9b6ff';ctx.font='800 18px Pretendard,sans-serif';ctx.fillText('AI 조종 중',12,28);}
+}
+let last=0;
+function frame(now){
+ if(!game)return;let dt=Math.min(0.05,(now-last)/1000);last=now;
+ while(dt>0&&game){const s=Math.min(dt,1/60);step(s);dt-=s;}
+ if(game){drawFrame(game);hud();requestAnimationFrame(frame);}else hud();
+}
+function hud(){const g=game;$('hSeed').textContent=g?g.seed:$('seed').value;$('hScore').textContent=g?g.passes*10:(runs.at(-1)?.score??0);$('hTime').textContent=g?(DUR-g.t).toFixed(1):(runs.length?(DUR-runs.at(-1).duration_s).toFixed(1):'45.0');$('hMiss').textContent=g?g.misses:(runs.at(-1)?.misses??0);}
+function showMsg(t,s){$('msg').innerHTML='';const b=document.createElement('b');b.textContent=t;$('msg').append(b,document.createTextNode(s));$('msg').hidden=false;}
+function hideMsg(){$('msg').hidden=true;}
+function showAI(){const a=game?.ai;if(!a)return;$('aiInfo').textContent=`AI 판단: ${NAME[a.action]} · 가까운 예시 ${a.n}개 중 ${a.votes}개 (${Math.round(a.votes/a.n*100)}%) — 왼쪽 ${a.c['-1']} / 중립 ${a.c['0']} / 오른쪽 ${a.c['1']}. 이 비율은 투표 비율이지 정확도가 아닙니다.`;}
+
+/* ---------- 학습 ---------- */
+function counts(){const c={'-1':0,'0':0,'1':0};examples.forEach(e=>c[e[3]]++);return c;}
+function updCounts(){const c=counts();$('cL').textContent=c['-1'];$('cN').textContent=c['0'];$('cR').textContent=c['1'];$('cM').textContent=model.length;}
+$('btnTrain').onclick=()=>{const c=counts(),n=examples.length;
+ if(n<30||c['-1']<5||c['0']<5||c['1']<5){$('trainMsg').textContent=`아직 부족해요. 총 ${n}개 (30개 이상), 왼쪽 ${c['-1']} · 중립 ${c['0']} · 오른쪽 ${c['1']} (각 5개 이상). 키를 놓은 중립도 모아야 합니다.`;return;}
+ model=examples.map(e=>e.slice(0,4));updCounts();setButtons();$('trainMsg').textContent=`학습 완료: 예시 ${model.length}개를 기억했습니다. 평가할 때는 수집 체크를 끄고 다시 학습하지 마세요.`;$('aiInfo').textContent='AI 판단: 학습 완료. “AI 게임 시작”을 누르면 키보드 없이 움직입니다.';};
+$('btnClear').onclick=()=>{if(game)return;examples=[];updCounts();$('trainMsg').textContent='수집 예시를 지웠습니다. 학습된 모델은 그대로입니다.';};
+
+/* ---------- 버튼 상태 ---------- */
+let connected=false,armed=false,tested=false,writer=null,port=null;
+function setButtons(){const p=!!game;
+ $('btnKey').disabled=p;$('btnAI').disabled=p||!model.length;$('btnStop').disabled=!p;$('btnTrain').disabled=p;$('btnClear').disabled=p;$('seed').disabled=p;
+ const pre=[...document.querySelectorAll('.pre')].every(c=>c.checked);
+ $('btnArm').disabled=!connected||!pre||armed;$('btnOff').disabled=!connected;
+ document.querySelectorAll('#tests button').forEach(b=>b.disabled=!armed||p);
+ $('reflect').disabled=!tested;if(!tested)$('reflect').checked=false;
+ $('uno').textContent=!connected?'연결 안 됨':armed?'UNO 연결 · 모터 활성':'UNO 연결 · 모터 비활성';
+ $('uno').style.color=!connected?'var(--mut)':armed?'var(--acc)':'var(--ok)';}
+document.querySelectorAll('.pre').forEach(c=>c.onchange=setButtons);
+$('btnKey').onclick=()=>start('keyboard');$('btnAI').onclick=()=>start('ai');$('btnStop').onclick=()=>finish(false);
+
+/* ---------- 키보드, 이탈 감지 ---------- */
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();
+ if(k==='escape'){if(game)finish(false);return;}
+ if(k==='arrowleft'||k==='a'){keys.l=true;if(game)e.preventDefault();}
+ if(k==='arrowright'||k==='d'){keys.r=true;if(game)e.preventDefault();}});
+addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')keys.l=false;if(k==='arrowright'||k==='d')keys.r=false;});
+addEventListener('blur',()=>{if(game)finish(false);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&game)finish(false);});
+addEventListener('beforeunload',e=>{if(runs.length||examples.length){e.preventDefault();e.returnValue='';}});
+
+/* ---------- USB 시리얼 ---------- */
+const enc=new TextEncoder();
+function log(s){const l=$('log');l.textContent=(l.textContent+'\n'+s).split('\n').slice(-6).join('\n').trim();l.scrollTop=l.scrollHeight;}
+async function serialSend(line){if(!writer)return;try{await writer.write(enc.encode(line+'\n'));}catch(e){log('보내기 실패: '+e.message);}}
+function sendMove(m){if(!game||!writer||!armed||!$('reflect').checked)return;
+ const off=Math.round(clamp(game.v/VMAX,-1,1)*3);const B=90+off*(+$('dirB').value),C=90-off*(+$('dirC').value);
+ serialSend(`M,90,${B},${C},${m||(game.mode==='ai'?1:0)}`);}
+async function readLoop(){const dec=new TextDecoder();let buf='';
+ while(port?.readable){const rd=port.readable.getReader();
+  try{for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value);let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(line)onLine(line);}}}
+  catch(e){log('읽기 오류: '+e.message);}finally{rd.releaseLock();}
+  break;}
+ connected=false;armed=false;writer=null;setButtons();log('연결이 끊어졌습니다.');}
+function onLine(l){log('UNO: '+l);
+ if(l==='READY')serialSend('PING');
+ if(l==='OK PING'){connected=true;setButtons();}
+ if(l==='OK ARM'){armed=true;setButtons();}
+ if(l==='OK STOP'){armed=false;setButtons();}}
+$('btnConn').onclick=async()=>{
+ if(!('serial' in navigator)){log('이 브라우저는 USB 연결을 지원하지 않습니다. 데스크톱 Chrome으로 여세요.');return;}
+ try{port=await navigator.serial.requestPort();await port.open({baudRate:9600});writer=port.writable.getWriter();log('포트 열림. UNO 응답을 기다립니다...');readLoop();
+  let tries=0;const ping=setInterval(()=>{if(connected||!writer||++tries>8){clearInterval(ping);if(!connected&&writer)log('응답이 없습니다. GameController.ino를 업로드했는지, 시리얼 모니터를 닫았는지 확인하세요.');return;}serialSend('PING');},700);}
+ catch(e){log('연결 실패: '+e.message+' (IDE 시리얼 모니터를 닫았는지 확인)');}};
+$('btnArm').onclick=()=>serialSend('ARM');
+$('btnOff').onclick=()=>{serialSend('STOP');armed=false;setButtons();};
+$('tests').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=[90,90,90];a[+b.dataset.m]+= +b.dataset.d;
+ serialSend(`M,${a.join(',')},0`);setTimeout(()=>serialSend('M,90,90,90,0'),700);tested=true;setButtons();};
+
+/* ---------- 기록과 CSV ---------- */
+function renderRuns(){const tb=$('runs');tb.innerHTML='';runs.slice().reverse().forEach(r=>{const tr=document.createElement('tr');[r.run_id,r.mode,r.seed,r.score,r.misses,r.completed].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});tb.append(tr);});}
+function download(name,header,rows){const csv='﻿'+[header.join(','),...rows.map(r=>r.join(','))].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+const RH=['run_id','mode','seed','duration_s','passes','misses','score','training_count','completed'];
+$('csvRes').onclick=()=>download('flight_results.csv',RH,runs.map(r=>RH.map(k=>r[k])));
+$('csvTrace').onclick=()=>download('flight_trace.csv',['run_id','mode','seed','time_s','target_error','lateral_velocity','distance_to_gate','action','passes','misses'],trace);
+$('csvEx').onclick=()=>download('training_examples.csv',['target_error','lateral_velocity','distance_to_gate','action','seed'],examples);
+
+setButtons();updCounts();drawFrame(null);hud();
+window.__pilot={start,finish,state:()=>({game,runs,examples,model})};
+}
+</script>
+</body>
+</html>

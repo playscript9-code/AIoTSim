@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 파일럿 시작하기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light;--ink:#1f1b3a;--mut:#4a4663;--teal:#3a31b5;--acc:#b8420f;--line:#d9d5ec;
+ --mint:#c9f1e2;--pink:#ffd6e5;--lemon:#fff0a8;--lav:#e4ddff;--sky:#d2e9ff;--peach:#ffdec9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16.5px/1.75 "Pretendard Variable",Pretendard,"Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+a{color:var(--teal);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+header{position:relative;overflow:hidden;background:linear-gradient(180deg,#fff 0%,#fff6fa 60%,#f3fbff 100%);padding:30px calc(max(5vw,16px) + max(0px,(100% - 1000px)/2)) 34px;border-bottom:2px solid var(--ink)}
+header::before{content:"";position:absolute;right:-90px;top:-110px;width:340px;height:340px;border-radius:50%;background:var(--sky)}
+header::after{content:"";position:absolute;right:220px;top:20px;width:90px;height:90px;border-radius:50%;background:var(--lemon)}
+header>*{position:relative;z-index:1}
+header h1{margin:0 0 8px;font-size:clamp(32px,5vw,48px);line-height:1.1;letter-spacing:-.04em;font-weight:800}
+header h1 span{background:var(--lemon);padding:0 .18em;border-radius:.2em}
+header p{margin:0;color:var(--ink);max-width:40em}
+header .back{font-weight:700;margin-bottom:10px}
+main{max-width:1000px;margin:0 auto;padding:24px max(5vw,16px) 48px}
+h2{font-size:24px;margin:38px 0 12px;font-weight:800;letter-spacing:-.025em;display:inline-block;padding:0 .3em;border-radius:.25em;background:var(--lav)}
+table{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:15.5px;border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--mint)}
+table a{font-weight:800}
+code{font-family:"JetBrains Mono",Consolas,monospace;font-size:14px;background:#f1eeff;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.card{border:2px solid var(--ink);border-radius:18px;padding:18px;background:#fff}
+.card:nth-child(1){box-shadow:5px 5px 0 var(--pink)}.card:nth-child(2){box-shadow:5px 5px 0 var(--mint)}.card:nth-child(3){box-shadow:5px 5px 0 var(--sky)}
+.card b{display:block;font-size:19px;margin-bottom:4px;font-weight:800}
+a.btn{display:inline-flex;align-items:center;min-height:46px;margin-top:10px;padding:8px 18px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-weight:800}
+a.btn:hover{background:#3a3462}
+.note{background:#fff8d1;border:1.5px solid var(--ink);padding:10px 14px 10px 44px;border-radius:12px;margin:14px 0;position:relative}
+.note::before{content:"!";position:absolute;left:12px;top:11px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+ol li{margin-bottom:6px}
+.f{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.f span{font-weight:700}
+.f input{flex:1;min-width:220px;font-family:"JetBrains Mono",Consolas,monospace;font-size:13.5px;padding:10px 12px;border:2px solid var(--ink);border-radius:10px;background:#1b1830;color:#f3f1ff}
+.f button{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
+.f button:hover{background:var(--lemon)}
+textarea{width:100%;min-height:140px;font:14px/1.65 "JetBrains Mono",Consolas,monospace;padding:14px;border:2px solid var(--ink);border-radius:14px;background:#1b1830;color:#f3f1ff;box-shadow:5px 5px 0 var(--ink)}
+</style>
+</head>
+<body>
+<header><p class="back"><a href="../index.html">← 트레이닝 교실</a></p><h1>AI 파일럿 <span>시작하기</span></h1><p>수업에 필요한 게임과 스케치를 이 페이지에서 열고 내려받습니다. 노트북의 데스크톱 Chrome으로 접속하세요.</p></header>
+<main>
+ <div class="big">
+  <div class="card"><b>게임 열기</b>노트북에서 실행하는 화면 게임입니다. UNO 연결은 데스크톱 Chrome에서만 됩니다.<br><a class="btn" href="game.html">AI 파일럿 게임 열기</a></div>
+  <div class="card"><b>트레이닝 교실</b>수업 전에 미리 보고, 수업 뒤에 복습하는 설명과 실험 모음입니다.<br><a class="btn" href="../index.html">트레이닝 교실 열기</a></div>
+  <div class="card"><b>스케치 내려받기</b>아래 표에서 <code>.ino</code>를 내려받아 Arduino IDE로 열고 UNO에 업로드합니다. IDE가 “스케치 폴더를 만들까요?”라고 물으면 확인을 누르세요. 게임은 UNO에 업로드하지 않습니다.</div>
+ </div>
+
+ <h2>차시별로 쓰는 파일</h2>
+ <table>
+  <tr><th>차시</th><th>파일 (눌러서 내려받기)</th><th>여는 곳</th></tr>
+  <tr><td>1</td><td><a href="sketches/01_LED/01_LED.ino" download>01_LED.ino</a></td><td>Arduino IDE</td></tr>
+  <tr><td>2</td><td><a href="sketches/02_ServoCenter/02_ServoCenter.ino" download>02_ServoCenter.ino</a></td><td>Arduino IDE (시리얼 모니터 9600, c 전송)</td></tr>
+  <tr><td>3</td><td><a href="sketches/03_Buzzer/03_Buzzer.ino" download>03_Buzzer.ino</a>, <a href="sketches/04_NeoPixel/04_NeoPixel.ino" download>04_NeoPixel.ino</a></td><td>Arduino IDE</td></tr>
+  <tr><td>4~5</td><td><a href="sketches/GameController/GameController.ino" download>GameController.ino</a> + <a href="game.html">AI 파일럿 게임</a></td><td>IDE로 업로드한 뒤 게임은 Chrome</td></tr>
+ </table>
+ <div class="note">처음 한 번: Arduino IDE의 라이브러리 관리자에서 <b>Servo</b>와 <b>Adafruit NeoPixel</b>을 설치합니다. 게임을 UNO에 연결하기 전에는 IDE의 시리얼 모니터와 플로터를 닫습니다.</div>
+
+ <h2>4차시 순서</h2>
+ <ol>
+  <li>USB 없이 코스 1, 학습 예시 수집을 켜고 키보드 게임으로 조종을 익힙니다.</li>
+  <li>GameController.ino 업로드 → 게임의 “UNO 연결” → 포트 선택 → “UNO 연결 · 모터 비활성” 확인.</li>
+  <li>“배선 확인과 개별 모터 시험”의 세 항목 확인 → 모터 활성 → A/B/C ±2° 시험.</li>
+  <li>“게임 움직임을 교구에 반영” 체크 → 모터 활성 → 게임 시작. 기울기 방향이 반대면 B/C 방향을 바꿉니다.</li>
+  <li>코스 1, 2에서 왼쪽·중립·오른쪽 예시를 모아(총 30개 이상, 방향별 5개 이상) “수집한 예시로 학습” → 수집을 끄고 “AI 게임 시작”.</li>
+ </ol>
+
+ <h2>5차시 평가: 총 6게임</h2>
+ <p>수집 체크를 끄고 코스 42, 43, 44에서 keyboard와 ai를 한 번씩 완료합니다. 평가 중에는 다시 학습하지 않습니다. 끝나면 “게임 결과 CSV”로 <code>flight_results.csv</code>를 저장합니다.</p>
+
+ <h2>복사용 수식 (분석자료 시트 A1:I7 기준)</h2>
+ <div id="forms"></div>
+
+ <h2>바이브코딩 프롬프트 예시</h2>
+ <textarea id="prompt" readonly>첨부한 게임 HTML을 바탕으로 우주 배경을 바다 탐험 배경으로 바꿔 줘.
+키보드, k-NN 학습, CSV 열 순서, 9600 baud, UNO 통신 명령, 정지 기능은 유지해 줘.
+추가 센서나 라이브러리 없이 HTML 한 파일로 만들어 줘.
+바뀐 부분과 시험 순서를 설명해 줘.</textarea>
+ <div class="f"><button type="button" data-copy="prompt">프롬프트 복사</button></div>
+ <p>원본 파일을 복사한 뒤 수정본으로 시험합니다. 핀, 전원, 모터 각도 제한, 통신 형식, 정지 기능은 바꾸지 않습니다.</p>
+</main>
+<script>
+{
+const box=document.getElementById('forms');let n=0;
+for(const mode of ['keyboard','ai'])for(const s of [42,43,44]){const id='f'+(n++);
+ const f=`=IFERROR(AVERAGEIFS(분석자료!$G$2:$G$7,분석자료!$B$2:$B$7,"${mode}",분석자료!$I$2:$I$7,1,분석자료!$C$2:$C$7,${s}),"")`;
+ const d=document.createElement('div');d.className='f';d.innerHTML=`<span style="width:110px">${mode} ${s}</span><input id="${id}" readonly><button type="button" data-copy="${id}">복사</button>`;box.append(d);document.getElementById(id).value=f;}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const el=document.getElementById(b.dataset.copy);
+ try{await navigator.clipboard.writeText(el.value);}catch(err){el.select();document.execCommand('copy');}
+ const t=b.textContent;b.textContent='복사됨';setTimeout(()=>b.textContent=t,1200);});
+}
+</script>
+</body>
+</html>

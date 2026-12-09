@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 파일럿 트레이닝 교실</title>
+<meta name="description" content="원주고 AIoT 피지컬AI 수업 학생용 트레이닝 교실. 롤러코스터 시뮬레이터를 아두이노로 코딩하고, 내 조종을 배운 AI에게 운전을 맡겨 봅니다.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* 접근성: 본문 글자는 모두 흰 바탕·파스텔 위 짙은 잉크(대비 7:1 이상), 색만으로 뜻을 전하지 않음(모양·글자 함께)
+   콘셉트: 놀이공원 롤러코스터 탑승권. 차시마다 파스텔 티켓, 흰 바탕 */
+:root{color-scheme:light;--bg:#ffffff;--ink:#1f1b3a;--mut:#4a4663;--teal:#3a31b5;--tealbg:#f1eeff;--acc:#b8420f;--line:#d9d5ec;--card:#fbfaff;--code:#f6f3ff;--ok:#0d6b44;--no:#a8231b;
+ --mint:#c9f1e2;--pink:#ffd6e5;--lemon:#fff0a8;--lav:#e4ddff;--sky:#d2e9ff;--peach:#ffdec9;--pc:var(--lav)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "Pretendard Variable",Pretendard,"Malgun Gothic",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3{line-height:1.2;letter-spacing:-.025em;margin:0;text-wrap:balance;font-weight:800}
+h2{font-size:clamp(26px,3.6vw,38px)}h3{font-size:21px;margin:30px 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--teal);text-underline-offset:3px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+code{background:var(--tealbg);color:var(--ink);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{position:relative;background:#1b1830;color:#f3f1ff;border:2px solid var(--ink);padding:46px 18px 16px;border-radius:14px;overflow-x:auto;line-height:1.65;margin:0 0 14px;box-shadow:5px 5px 0 var(--ink)}
+pre::before{content:attr(data-file);position:absolute;left:0;right:0;top:0;height:32px;padding:0 14px 0 70px;display:flex;align-items:center;background:#2c2848;color:#d9d5f5;font:600 13px/1 "Pretendard Variable",Pretendard,sans-serif;border-bottom:1px solid #46406c}
+pre::after{content:"";position:absolute;left:14px;top:11px;width:10px;height:10px;border-radius:50%;background:#ff9bbd;box-shadow:16px 0 0 #ffe17a,32px 0 0 #8ee6c2}
+pre code{background:none;padding:0;color:inherit}
+.tk-c{color:#a9a3d6}.tk-k{color:#ffadc9}.tk-s{color:#a6ecd0}.tk-n{color:#ffe17a}.tk-f{color:#b9d7ff}
+.band{padding:clamp(32px,4.5vw,72px) max(5vw,16px)}
+.wrap{max-width:1200px;margin:0 auto}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;font-weight:700}
+button:hover{background:var(--pc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+input[type=range]{width:100%;accent-color:var(--teal);height:32px}
+table{border-collapse:collapse;width:100%;margin:0 0 14px;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;background:color-mix(in srgb,var(--pc) 70%,#fff)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mut);font-weight:700}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#fff 0%,#fff6fa 55%,#f3fbff 100%);padding:clamp(28px,4vw,56px) max(5vw,16px) 0}
+.hero-in{position:relative;z-index:2;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px 48px;align-items:center;padding-bottom:clamp(120px,13vw,190px)}
+.hero h1{font-size:clamp(38px,6vw,68px);line-height:1.05;letter-spacing:-.04em;margin-bottom:16px}
+.hero h1 span{display:inline-block;background:var(--lemon);padding:0 .18em;border-radius:.2em}
+.hero p{font-size:18px;color:var(--ink);max-width:36em}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.cta a{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border-radius:999px;border:2px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:800;background:#fff}
+.cta a.main{background:var(--ink);color:#fff}
+.cta a:hover{background:var(--pink)}.cta a.main:hover{background:#3a3462}
+.ride{position:relative;justify-self:center;margin:0;width:min(330px,80%)}
+.ride::before{content:"";position:absolute;inset:18px -18px -18px 18px;background:var(--pink);border-radius:22px;border:2px solid var(--ink)}
+.ride img{position:relative;display:block;width:100%;height:auto;border-radius:18px;border:2px solid var(--ink);background:#fff;transform:rotate(-2deg)}
+.ride figcaption{position:relative;margin-top:30px;font-size:14px;color:var(--mut);text-align:center}
+.blobs{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.coaster{position:absolute;left:0;right:0;bottom:0;height:clamp(170px,19vw,260px);z-index:1;pointer-events:none}
+.coaster svg{width:100%;height:100%;display:block}
+@media(max-width:760px){.hero-in{grid-template-columns:minmax(0,1fr)}.ride{width:min(260px,72%)}}
+</style>
+<header class="hero">
+ <div class="hero-in">
+  <div>
+   <h1>AI 파일럿<br><span>트레이닝 교실</span></h1>
+   <p>롤러코스터처럼 기울어지는 시뮬레이터를 직접 조립하고 코딩합니다. 마지막에는 내 조종을 배운 AI에게 운전을 맡겨 봅니다. 수업 전에 미리 보고, 수업 뒤에 다시 연습하세요. 코딩이 처음이어도 1차시부터 차례로 따라오면 됩니다.</p>
+   <div class="cta"><a class="main" href="#files">실습 파일 내려받기</a><a href="ai-pilot/index.html">시작하기</a><a href="ai-pilot/game.html">AI 파일럿 게임</a></div>
+  </div>
+  <figure class="ride">
+   <img src="assets/img/simulator-photo.jpg" width="366" height="569" alt="조립을 마친 시뮬레이터. 육각형 나무판 세 층 사이에 서보모터가 있고, 맨 위 판에 작은 탑승석이 올라가 있다. 뒤쪽 노트북 화면에 롤러코스터 레일이 보인다.">
+   <figcaption>우리가 조립할 롤러코스터 시뮬레이터</figcaption>
+  </figure>
+ </div>
+ <svg class="blobs" aria-hidden="true" viewBox="0 0 1440 700" preserveAspectRatio="xMidYMid slice"><circle cx="1180" cy="250" r="250" fill="var(--sky)"/><circle cx="1350" cy="90" r="70" fill="var(--lemon)"/><circle cx="960" cy="470" r="120" fill="var(--mint)" opacity=".8"/><ellipse cx="160" cy="70" rx="150" ry="46" fill="var(--pink)" opacity=".7"/><ellipse cx="620" cy="40" rx="90" ry="28" fill="var(--lav)"/></svg>
+ <div class="coaster" aria-hidden="true">
+  <svg viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice">
+   <defs><path id="trk" d="M-40 210 C120 210 160 120 260 120 S400 210 520 200 S640 60 760 60 S880 200 980 200 C1060 200 1090 120 1050 90 C1010 60 960 110 1000 150 C1040 190 1120 200 1200 150 S1360 130 1480 170"/></defs>
+   <path d="M0 236 C200 222 380 246 620 232 S1060 222 1440 238 L1440 260 L0 260Z" fill="var(--mint)"/>
+   <g stroke="#c9c2ef" stroke-width="5">
+    <line x1="260" y1="122" x2="260" y2="240"/><line x1="400" y1="170" x2="400" y2="240"/><line x1="660" y1="96" x2="660" y2="236"/><line x1="760" y1="62" x2="760" y2="234"/><line x1="860" y1="120" x2="860" y2="234"/><line x1="1050" y1="200" x2="1050" y2="232"/><line x1="1200" y1="152" x2="1200" y2="236"/><line x1="1330" y1="148" x2="1330" y2="238"/>
+   </g>
+   <use href="#trk" fill="none" stroke="#ffb3cf" stroke-width="16" stroke-dasharray="3 11"/>
+   <use href="#trk" fill="none" stroke="#7d6fe0" stroke-width="4" transform="translate(0,-5)"/>
+   <use href="#trk" fill="none" stroke="#7d6fe0" stroke-width="4" transform="translate(0,5)"/>
+   <g id="cart">
+    <rect x="-26" y="-22" width="52" height="20" rx="7" fill="var(--lemon)" stroke="var(--ink)" stroke-width="2.5"/>
+    <circle cx="-12" cy="-27" r="7" fill="var(--pink)" stroke="var(--ink)" stroke-width="2"/><circle cx="10" cy="-27" r="7" fill="var(--sky)" stroke="var(--ink)" stroke-width="2"/>
+    <circle cx="-15" cy="0" r="4.5" fill="var(--ink)"/><circle cx="15" cy="0" r="4.5" fill="var(--ink)"/>
+    <animateMotion dur="11s" repeatCount="indefinite" rotate="auto"><mpath href="#trk"/></animateMotion>
+   </g>
+  </svg>
+ </div>
+</header>
+
+<style>
+.route-band{background:color-mix(in srgb,var(--lav) 45%,#fff);border-block:2px solid var(--ink)}
+.route-band h2{margin-bottom:6px}
+.route{min-height:280px;margin-top:10px}
+.route svg text{font-family:"Pretendard Variable",Pretendard,sans-serif}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px 18px;font-size:15px;margin-top:8px}
+.legend span{background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:8px 12px}
+</style>
+<section class="band route-band" aria-labelledby="routeT"><div class="wrap">
+ <h2 id="routeT">신호는 이렇게 흘러요</h2>
+ <p style="margin:0">키보드를 누르면 노트북이 판단하고, USB로 보낸 명령을 UNO가 받아 시뮬레이터를 움직입니다.</p>
+ <div class="fig route" style="position:relative"><svg id="route" role="img" aria-label="입력 키보드, 처리 노트북, 연결 USB, 제어 UNO R3, 출력 서보·빛·소리 순서로 신호가 흐르는 그림" style="position:absolute;inset:0;width:100%;height:100%"></svg></div>
+ <div class="legend"><span><b>입력</b> 사람이 누른 키</span><span><b>처리</b> 노트북의 게임과 AI가 판단</span><span><b>연결</b> USB 선으로 문자 명령 전송</span><span><b>출력</b> UNO가 모터·LED·부저를 움직임</span></div>
+</div></section>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:2px solid var(--ink)}
+.nav .in{display:flex;gap:2px;overflow-x:auto;padding:6px max(5vw,16px);max-width:1260px;margin:0 auto;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 2px no-repeat}
+.nav a{flex:none;display:flex;align-items:center;gap:7px;color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;padding:8px 12px;min-height:44px;white-space:nowrap;background:#fff;border-radius:999px}
+.nav a::before{content:"";width:11px;height:11px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;flex:none}
+.nav a:hover{text-decoration:underline;text-decoration-thickness:2px}.nav a:hover::before{background:var(--pink)}
+@media(max-width:899px){.nav{position:static}}
+</style>
+<nav class="nav" aria-label="차시 바로가기"><div class="in">
+ <a href="#start">시작 전</a><a href="#files">내려받기</a><a href="#s1">1차시 LED</a><a href="#s2">2차시 서보</a><a href="#s3">3차시 빛·소리</a><a href="#s4">4차시 게임·AI</a><a href="#s5">5차시 데이터</a><a href="#check">점검표</a><a href="#words">용어</a><a href="#help">문제 해결</a>
+</div></nav>
+
+<style>
+#start{--pc:var(--lav)}#files{--pc:var(--sky)}#s1{--pc:var(--mint)}#s2{--pc:var(--peach)}#s3{--pc:var(--lemon)}#s4{--pc:var(--sky)}#s5{--pc:var(--pink)}#check{--pc:var(--mint)}#words{--pc:var(--lav)}#help{--pc:var(--peach)}
+.sec{background:color-mix(in srgb,var(--pc) 30%,#fff);border-bottom:2px solid var(--ink)}
+#help{background:color-mix(in srgb,var(--pc) 30%,#fff)}
+.head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;align-items:center;margin-bottom:26px}
+.tag{grid-row:span 2;background:#fff;color:var(--ink);font-weight:800;border:2px solid var(--ink);border-radius:12px;padding:10px 20px 8px;font-size:15px;text-align:center;line-height:1.15;position:relative}
+.tag::before,.tag::after{content:"";position:absolute;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:color-mix(in srgb,var(--pc) 30%,#fff);border:2px solid var(--ink)}
+.tag::before{left:-9px;clip-path:inset(0 0 0 50%)}.tag::after{right:-9px;clip-path:inset(0 50% 0 0)}
+.tag b{display:block;font-size:30px;border-top:2px dashed var(--ink);margin-top:4px;padding-top:2px;background:var(--pc);margin-inline:-20px;margin-bottom:-8px;border-radius:0 0 10px 10px}
+.goal{color:var(--mut);margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px 40px;align-items:start}
+.lab{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:18px;box-shadow:5px 5px 0 color-mix(in srgb,var(--pc) 100%,#000 12%)}
+.lab h4{margin:0 0 4px;font-size:18px}
+.lab .hint{font-size:14.5px;color:var(--mut);margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:8px;margin:10px 0}
+.kv div{background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:8px 10px;font-size:14px;color:var(--mut)}
+.kv b{display:block;font-size:22px;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.note{background:color-mix(in srgb,var(--lemon) 70%,#fff);border:1.5px solid var(--ink);padding:10px 14px 10px 44px;border-radius:12px;margin:12px 0;font-size:15.5px;position:relative}
+.note::before{content:"!";position:absolute;left:12px;top:10px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:14px;display:grid;place-items:center}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0 0 14px}
+.steps li{counter-increment:s;position:relative;padding:4px 0 8px 44px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:4px;width:30px;height:30px;border-radius:50%;background:var(--pc);border:2px solid var(--ink);color:var(--ink);font-weight:800;display:grid;place-items:center;font-size:15px}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.shot{margin:14px 0 18px}
+.shot img{display:block;width:100%;height:auto;border:2px solid var(--ink);border-radius:14px;background:#fff}
+.shot figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.shots .shot{margin:0}
+@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<section class="band sec" id="start"><div class="wrap">
+ <div class="head"><div class="tag">준비<b>0</b></div><h2>시작 전에: 두 개의 프로그램, 두 종류의 파일</h2><p class="goal">이 수업에서 가장 많이 헷갈리는 것은 "어느 파일을 어디서 여는가"입니다.</p></div>
+ <div class="two">
+  <div>
+   <p>이 수업에는 컴퓨터가 두 대 있다고 생각하면 쉽습니다. 하나는 여러분의 <b>노트북</b>, 다른 하나는 손바닥만 한 컴퓨터 <b>아두이노 UNO R3</b>입니다. UNO에는 화면도 키보드도 없어서, 노트북에서 프로그램을 써서 USB 선으로 넣어 줘야 합니다.</p>
+   <div class="scroll"><table class="stack"><thead><tr><th>파일</th><th>여는 프로그램</th><th>하는 일</th></tr></thead><tbody>
+    <tr><td><code>.ino</code> (스케치)</td><td>Arduino IDE</td><td>UNO에 업로드해서 모터·LED·부저를 제어</td></tr>
+    <tr><td><a href="ai-pilot/game.html">AI 파일럿 게임</a></td><td>Chrome 브라우저</td><td>노트북에서 게임 실행, AI 학습, CSV 저장</td></tr>
+    <tr><td><a href="ai-pilot/index.html">시작하기</a></td><td>Chrome 브라우저</td><td>스케치 내려받기, 실습 순서, 복사용 수식</td></tr>
+   </tbody></table></div>
+   <p><b>스케치(sketch)</b>는 아두이노 프로그램을 부르는 이름입니다. 아두이노에서 쓰는 언어는 C/C++을 바탕으로 합니다. 처음 보면 기호가 많아 보이지만, 이 수업에서는 정해진 몇 가지 모양만 반복됩니다.</p>
+  </div>
+  <div class="lab">
+   <h4>실습 준비 순서</h4>
+   <ol class="steps">
+    <li>노트북의 <b>데스크톱 Chrome</b>으로 <a href="ai-pilot/index.html">시작하기</a> 페이지를 엽니다. 게임과 UNO 연결은 Chrome에서만 됩니다.</li>
+    <li>차시에 맞는 <code>.ino</code>를 <a href="#files">내려받기</a>에서 받아 Arduino IDE로 엽니다. "스케치 폴더를 만들까요?"가 뜨면 확인을 누릅니다.</li>
+    <li>4차시부터는 <a href="ai-pilot/game.html">AI 파일럿 게임</a>을 Chrome에서 엽니다. 게임을 UNO에 업로드하지 않습니다.</li>
+   </ol>
+   <div class="note">스스로 확인: ".ino는 어디서 열고, HTML은 어디서 여는가?" 바로 답할 수 있으면 준비 완료입니다.</div>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.dl a{display:flex;flex-direction:column;gap:2px;border:2px solid var(--ink);border-radius:16px;padding:14px 16px 14px 48px;color:var(--ink);text-decoration:none;background:#fff;min-height:44px;position:relative}
+.dl a::before{content:"↓";position:absolute;left:14px;top:14px;width:24px;height:24px;border-radius:50%;background:var(--pc);border:2px solid var(--ink);display:grid;place-items:center;font-weight:800;font-size:13px}
+.dl a:hover{background:color-mix(in srgb,var(--pc) 45%,#fff)}
+.dl a b{font-size:17px;color:var(--ink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.dl a span{font-size:14px;color:var(--mut)}
+.dl a.main{background:var(--ink)}.dl a.main::before{content:"→";background:var(--lemon)}.dl a.main b,.dl a.main span{color:#fff}.dl a.main:hover{background:#3a3462}
+</style>
+<section class="band sec" id="files"><div class="wrap">
+ <div class="head"><div class="tag">파일<b>↓</b></div><h2>실습 페이지와 내려받기</h2><p class="goal">게임은 Chrome에서 열고, .ino 파일은 내려받아 Arduino IDE로 엽니다.</p></div>
+ <div class="dl" style="margin-bottom:16px">
+  <a class="main" href="ai-pilot/index.html"><b>AI 파일럿 시작하기</b><span>실습 순서, 엑셀 복사용 수식, 바이브코딩 프롬프트</span></a>
+  <a class="main" href="ai-pilot/game.html"><b>AI 파일럿 게임 열기</b><span>4~5차시 · 게임, AI 학습, UNO 연결, CSV 저장</span></a>
+ </div>
+ <div class="dl">
+  <a href="ai-pilot/sketches/01_LED/01_LED.ino" download><b>01_LED.ino</b><span>1차시 · L LED 깜박이기</span></a>
+  <a href="ai-pilot/sketches/02_ServoCenter/02_ServoCenter.ino" download><b>02_ServoCenter.ino</b><span>2차시 · 서보 90도 맞추기</span></a>
+  <a href="ai-pilot/sketches/03_Buzzer/03_Buzzer.ino" download><b>03_Buzzer.ino</b><span>3차시 · 부저 소리</span></a>
+  <a href="ai-pilot/sketches/04_NeoPixel/04_NeoPixel.ino" download><b>04_NeoPixel.ino</b><span>3차시 · 네오픽셀 색</span></a>
+  <a href="ai-pilot/sketches/GameController/GameController.ino" download><b>GameController.ino</b><span>4~5차시 · 게임과 교구 연결</span></a>
+ </div>
+ <p class="hint" style="margin-top:12px;font-size:14px;color:var(--mut)">Arduino IDE로 열 때 “스케치 폴더를 만들까요?”가 뜨면 확인을 누르세요. 처음 한 번은 라이브러리 관리자에서 Servo와 Adafruit NeoPixel을 설치합니다.</p>
+</div></section>
+
+<section class="band sec" id="s1"><div class="wrap">
+ <div class="head"><div class="tag">1차시<b>1</b></div><h2>입력과 출력, 그리고 첫 스케치</h2><p class="goal">목표: AIoT가 무엇인지 말할 수 있고, UNO의 L LED 깜박임 시간을 바꿀 수 있다.</p></div>
+ <div class="two">
+  <div>
+   <h3 style="margin-top:0">AIoT = AI + IoT</h3>
+   <p><b>IoT(사물인터넷)</b>는 물건이 데이터를 주고받고 제어되는 기술, <b>AI(인공지능)</b>는 데이터에서 패턴을 배워 판단하는 기술입니다. AIoT는 둘을 합쳐 "센싱 → 연결 → 판단·동작"을 하는 시스템입니다. 예를 들어 교실 온도와 이산화탄소 데이터를 보고 환기할지 판단해 창문을 여는 시스템이 AIoT입니다.</p>
+   <div class="scroll"><table class="stack"><thead><tr><th>구분</th><th>이번 수업에서 실제로 하는 것</th></tr></thead><tbody>
+    <tr><td>입력</td><td>키보드 조작, 게임 화면의 위치·속도 값</td></tr>
+    <tr><td>AI</td><td>노트북에서 내 조종 예시를 비교하는 k-NN</td></tr>
+    <tr><td>연결·출력</td><td>USB 시리얼 → UNO → 모터, 빛, 소리</td></tr>
+    <tr><td>개념으로만</td><td>온도·거리 같은 물리 센서, 인터넷 원격 제어</td></tr>
+   </tbody></table></div>
+   <h3>센서와 출력 장치(액추에이터)</h3>
+   <p><b>센서</b>는 온도, 빛, 거리 같은 변화를 읽어 숫자로 바꾸는 <b>입력</b> 장치입니다. <b>액추에이터</b>는 명령을 받아 움직이거나 빛나거나 소리 내는 <b>출력</b> 장치입니다. 이 교구에는 센서가 없고, 서보모터·네오픽셀·부저는 모두 출력 장치입니다. 그래서 게임 속 기울기는 "명령한 값"이지 상판 각도를 실제로 잰 값이 아닙니다.</p>
+   <h3>UNO R3에서 찾아볼 곳</h3>
+   <figure class="shot"><img src="assets/img/uno-parts.jpg" width="1200" height="569" loading="lazy" alt="아두이노 UNO 구조 그림. 왼쪽 위 리셋 버튼, 왼쪽 USB 포트, 왼쪽 아래 전원 공급 잭, 위쪽 디지털 핀 2~13번, 아래쪽 전원 핀과 아날로그 핀 A0~A5가 표시되어 있다."><figcaption>UNO R3의 주요 부분</figcaption></figure>
+   <div class="scroll"><table class="stack"><thead><tr><th>부분</th><th>역할</th></tr></thead><tbody>
+    <tr><td>USB 포트</td><td>노트북과 연결. 업로드와 통신, 전원 공급을 함께 함</td></tr>
+    <tr><td>디지털 핀 0~13</td><td>켜짐(HIGH)/꺼짐(LOW) 신호를 주고받는 곳. 이 수업은 7·8·9·10·11번 사용</td></tr>
+    <tr><td>5V · GND 핀</td><td>부품에 전기를 주는 곳(5V)과 기준점(GND, 0V)</td></tr>
+    <tr><td>L LED</td><td>13번 핀에 연결된 보드 내장 LED. 첫 실습 대상</td></tr>
+    <tr><td>ON LED</td><td>전원이 들어오면 켜지는 표시등. 실습 대상 아님</td></tr>
+    <tr><td>리셋 버튼</td><td>업로드한 프로그램을 처음부터 다시 실행</td></tr>
+   </tbody></table></div>
+   <h3>전원, 신호, GND</h3>
+   <p>부품 하나를 연결할 때는 보통 선 세 가닥을 생각합니다. <b>전원(5V)</b>은 움직일 힘, <b>신호</b>는 "이렇게 해" 하는 명령, <b>GND</b>는 모두가 같은 0V 기준을 갖게 하는 공통 바닥입니다. GND가 연결되지 않으면 신호를 읽는 기준이 달라져 오작동합니다.</p>
+   <div class="note">배선을 바꿀 때는 반드시 전원을 분리합니다. 서보모터 3개는 UNO 5V 핀 하나로 돌린다고 가정하지 않고, 교구에 정해진 전원 구성을 그대로 씁니다.</div>
+  </div>
+  <div>
+   <div class="lab">
+    <h4>실험: L LED 깜박임 시뮬레이터</h4>
+    <p class="hint">두 delay 값을 바꿔 보세요. 코드와 LED가 함께 바뀝니다.</p>
+    <style>.blink{display:flex;align-items:center;gap:16px;margin:8px 0 12px}.led{width:46px;height:46px;border-radius:50%;background:light-dark(#d7e2e2,#22393b);border:3px solid var(--line);transition:background .05s,box-shadow .05s}.led.on{background:#ffb02e;box-shadow:0 0 22px 6px #ffb02e99;border-color:#ffb02e}</style>
+    <div class="blink"><div class="led" id="led" aria-hidden="true"></div><div><b>L</b> (13번 핀)<br><span id="blinkTxt" style="font-size:14px;color:var(--mut)"></span></div></div>
+    <label for="onMs">켜짐 delay: <b id="onV"></b> ms</label><input type="range" id="onMs" min="100" max="2000" step="100" value="500">
+    <label for="offMs">꺼짐 delay: <b id="offV"></b> ms</label><input type="range" id="offMs" min="100" max="2000" step="100" value="500">
+    <pre data-file="01_LED.ino · 슬라이더로 바뀌는 코드"><code id="blinkCode"></code></pre>
+   </div>
+   <h3>코드 한 줄씩 읽기</h3>
+   <div class="scroll"><table class="stack"><thead><tr><th>코드</th><th>뜻</th></tr></thead><tbody>
+    <tr><td><code>void setup() { }</code></td><td>전원이 켜지거나 리셋될 때 <b>한 번</b> 실행. 준비 작업</td></tr>
+    <tr><td><code>void loop() { }</code></td><td>위에서 아래로 <b>계속 반복</b> 실행</td></tr>
+    <tr><td><code>pinMode(LED_BUILTIN, OUTPUT);</code></td><td>내장 LED 핀(13번)을 출력용으로 설정</td></tr>
+    <tr><td><code>digitalWrite(LED_BUILTIN, HIGH);</code></td><td>핀에 전기를 보내 LED 켜기. LOW는 끄기</td></tr>
+    <tr><td><code>delay(500);</code></td><td>500 ms(=0.5초) 동안 기다리기</td></tr>
+    <tr><td><code>;</code> 와 <code>{ }</code></td><td>세미콜론은 명령 한 줄의 끝, 중괄호는 명령 묶음의 시작과 끝</td></tr>
+   </tbody></table></div>
+   <h3>업로드 순서</h3>
+   <ol class="steps">
+    <li>데이터용 USB 케이블로 UNO를 연결합니다. 충전 전용 케이블은 업로드가 안 됩니다.</li>
+    <li>Arduino IDE 위쪽에서 보드 <b>Arduino Uno</b>와 연결된 <b>포트</b>를 고릅니다.</li>
+    <li>✓ 검증 → → 업로드. "업로드 완료"가 뜨면 L LED를 봅니다.</li>
+   </ol>
+  </div>
+ </div>
+ <div class="quiz" data-q="0"></div>
+</div></section>
+
+<section class="band sec" id="s2"><div class="wrap">
+ <div class="head"><div class="tag">2차시<b>2</b></div><h2>서보모터와 시뮬레이터 조립</h2><p class="goal">목표: 서보가 "각도를 지정하는" 모터임을 설명하고, 90도 기준을 맞춘 뒤 조립한다.</p></div>
+ <div class="two">
+  <div>
+   <h3 style="margin-top:0">일반 모터 vs 서보모터</h3>
+   <p>선풍기 모터는 전기가 들어오면 계속 돕니다. <b>서보모터</b>는 "90도로 가" 하고 <b>목표 위치</b>를 주면 그 위치로 가서 멈춥니다. 안쪽 제어 회로가 지금 위치와 목표를 비교하며 축을 움직이기 때문입니다. 로봇 팔, 자동문, 이 시뮬레이터처럼 정확한 위치가 필요한 곳에 씁니다.</p>
+   <p>각도 명령은 <b>펄스</b>로 전달됩니다. 약 20 ms(1초에 50번)마다 짧게 HIGH 신호를 주는데, 그 길이가 길수록 큰 각도입니다. Servo 라이브러리의 기본 설정은 약 0.544 ms가 0도, 약 2.4 ms가 180도입니다. 펄스는 라이브러리가 대신 만들어 주므로 우리는 <code>write(90)</code>만 쓰면 됩니다.</p>
+   <div class="note">명령한 90도는 <b>측정값이 아닙니다.</b> 조립 방향과 기계 오차 때문에 상판이 정확히 수평이 아닐 수 있으니 눈으로 확인합니다.</div>
+   <h3>SG90 3개의 이름과 핀</h3>
+   <figure class="shot" style="max-width:260px"><img src="assets/img/sg90.jpg" width="500" height="501" loading="lazy" alt="파란색 SG90 서보모터. 위쪽에 흰 축이 있고 옆으로 갈색, 빨강, 주황 세 가닥 선이 나와 있다."><figcaption>SG90 서보모터: 몸체, 흰 축, 세 가닥 선</figcaption></figure>
+   <div class="scroll"><table class="stack"><thead><tr><th>이름</th><th>위치</th><th>신호 핀</th></tr></thead><tbody>
+    <tr><td>A</td><td>상판 앞쪽</td><td>D8</td></tr><tr><td>B</td><td>뒤쪽 왼편</td><td>D10</td></tr><tr><td>C</td><td>뒤쪽 오른편</td><td>D11</td></tr>
+   </tbody></table></div>
+   <p>SG90 선은 보통 <b>주황 = 신호</b>, <b>빨강 = 5V</b>, <b>갈색 = GND</b>입니다. 실제 교구의 선 색과 배선은 선생님 안내가 기준입니다.</p>
+   <h3>90도 맞추기 코드 읽기</h3>
+<pre><code>#include &lt;Servo.h&gt;
+Servo motor[3];
+const byte PINS[3]={8,10,11};
+void setup() { Serial.begin(9600); }
+void loop() {
+  if(Serial.available() &amp;&amp; Serial.read()=='c') {
+    for(byte i=0;i&lt;3;i++) {
+      motor[i].write(90);
+      motor[i].attach(PINS[i]);
+    }
+  }
+}</code></pre>
+   <div class="scroll"><table class="stack"><thead><tr><th>코드</th><th>뜻</th></tr></thead><tbody>
+    <tr><td><code>#include &lt;Servo.h&gt;</code></td><td>서보 제어 기능 묶음(라이브러리)을 불러오기</td></tr>
+    <tr><td><code>Servo motor[3];</code></td><td>서보 3개를 담는 <b>배열</b>. motor[0], motor[1], motor[2]</td></tr>
+    <tr><td><code>const byte PINS[3]={8,10,11};</code></td><td>A, B, C의 핀 번호를 순서대로 저장. const는 바뀌지 않는 값</td></tr>
+    <tr><td><code>Serial.begin(9600);</code></td><td>노트북과 초당 9600비트 속도로 통신 시작</td></tr>
+    <tr><td><code>if(… Serial.read()=='c')</code></td><td>노트북에서 글자 c가 오면 아래를 실행</td></tr>
+    <tr><td><code>for(byte i=0;i&lt;3;i++)</code></td><td>i를 0, 1, 2로 바꾸며 세 번 반복. 세 모터를 같은 방법으로 준비</td></tr>
+    <tr><td><code>write(90)</code> / <code>attach(핀)</code></td><td>목표를 90도로 정하고, 그 핀으로 제어 시작</td></tr>
+   </tbody></table></div>
+   <ol class="steps">
+    <li>혼과 연결봉을 <b>끼우기 전에</b> 업로드합니다.</li>
+    <li>시리얼 모니터를 9600 baud로 열고 소문자 <code>c</code>를 보냅니다. 축이 이미 90도 근처면 거의 안 움직일 수 있습니다.</li>
+    <li>모니터를 닫고 <b>전원을 분리한 뒤</b> 영상을 멈춰 가며 조립합니다. 축을 손으로 억지로 돌리지 않습니다.</li>
+   </ol>
+   <div class="shots">
+    <figure class="shot"><img src="assets/img/kit-parts.jpg" width="1161" height="650" loading="lazy" alt="부품 소개 그림. 서보혼 3개, 원형혼 6개, 고무링 3개, SG90 서보모터 3개, 볼트 30mm 6개, 볼트 12mm 15개, 지지대 너트 50mm 6개, 지지대 볼트 5mm 6개, 너트 15개."><figcaption>조립 부품</figcaption></figure>
+    <figure class="shot"><img src="assets/img/kit-frames.jpg" width="1190" height="623" loading="lazy" alt="프레임 1부터 4까지 네 장의 육각형 판 그림. 판마다 구멍과 홈 모양이 다르다."><figcaption>프레임 1~4</figcaption></figure>
+   </div>
+   <p><a href="https://www.youtube.com/watch?v=todfawLnLnA">시뮬레이터 조립 영상 보기 (YouTube)</a></p>
+  </div>
+  <div>
+   <div class="lab">
+    <h4>실험: 각도와 펄스</h4>
+    <p class="hint">각도를 바꾸면 펄스 길이가 어떻게 변하는지 보세요. 그림은 이해를 돕는 모형입니다.</p>
+    <div class="fig" style="min-height:200px"><svg id="dial" aria-label="서보 각도 모형"></svg></div>
+    <label for="ang">write( <b id="angV"></b> )</label><input type="range" id="ang" min="0" max="180" value="90">
+    <div class="kv"><div>펄스 길이<b id="pulse"></b></div><div>반복 주기<b>20 ms</b></div></div>
+    <div style="font-size:14px;color:var(--mut)">20 ms 중 HIGH인 부분</div>
+    <div style="height:26px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--bg)"><div id="pbar" style="height:100%;background:var(--acc)"></div></div>
+   </div>
+   <div class="lab" style="margin-top:20px">
+    <h4>실험: 세 다리로 상판 기울이기</h4>
+    <p class="hint">A는 중심을 지키고, B와 C를 반대 방향으로 조금씩 움직이면 좌우로 기웁니다. 이 수업의 기본 움직임 범위는 90±3도입니다.</p>
+    <div class="fig" style="min-height:170px"><svg id="plate" aria-label="상판 기울기 모형"></svg></div>
+    <label for="tilt">좌우 조종 입력 (−1 왼쪽 … 1 오른쪽): <b id="tiltV"></b></label><input type="range" id="tilt" min="-1" max="1" step="0.1" value="0">
+    <div class="kv"><div>A (D8)<b id="aV"></b></div><div>B (D10)<b id="bV"></b></div><div>C (D11)<b id="cV"></b></div></div>
+    <p class="hint" style="margin:0">높이 차이는 잘 보이도록 과장했습니다. 혼을 끼운 방향에 따라 같은 +2도가 반대로 움직일 수 있어, 게임 화면에서 B/C 방향을 맞춥니다.</p>
+   </div>
+  </div>
+ </div>
+ <div class="quiz" data-q="1"></div>
+</div></section>
+
+<section class="band sec" id="s3"><div class="wrap">
+ <div class="head"><div class="tag">3차시<b>3</b></div><h2>빛과 소리로 상태 알리기</h2><p class="goal">목표: 부저의 높낮이와 네오픽셀 LED의 색을 코드로 정하고, 게임 상황과 연결한다.</p></div>
+ <div class="two">
+  <div>
+   <h3 style="margin-top:0">부저: 주파수가 소리 높이</h3>
+   <p>부저는 전기 신호로 얇은 판을 떨게 해서 소리를 냅니다. 1초에 몇 번 떠는지가 <b>주파수(Hz)</b>이고, 높을수록 높은 소리입니다. 이 수업은 <code>tone()</code>으로 주파수를 바꾸는 <b>수동 부저</b>를 씁니다. 연결은 D9와 GND입니다.</p>
+<pre><code>const byte BUZZER=9;
+void setup() {
+  tone(BUZZER,660,150);   // 660Hz를 150ms 동안
+  delay(300);
+  tone(BUZZER,440,150);   // 440Hz를 150ms 동안
+  delay(300);
+  noTone(BUZZER);         // 소리 끄기
+}
+void loop() {}</code></pre>
+   <figure class="shot"><img src="assets/img/buzzer-wiring.jpg" width="1200" height="411" loading="lazy" alt="부저 연결 그림. 부저의 긴 다리는 UNO 9번 핀에, 짧은 다리는 GND에 연결한다."><figcaption>부저 연결: 긴 다리 → D9, 짧은 다리 → GND</figcaption></figure>
+   <p><code>//</code> 뒤는 <b>주석</b>으로, 사람이 읽으라고 쓴 메모라 실행되지 않습니다. 코드가 setup에 있으니 업로드 후 <b>한 번만</b> 울립니다. 다시 들으려면 리셋 버튼을 누릅니다.</p>
+   <h3>네오픽셀: 번호와 RGB</h3>
+   <p>네오픽셀은 LED마다 번호가 있어 하나씩 다른 색을 낼 수 있는 LED 줄입니다. 전선 쪽부터 0, 1, 2, 3번입니다. 색은 빨강(R)·초록(G)·파랑(B) 빛을 각각 0~255로 섞어 만듭니다. 연결은 5V, GND, 데이터 입력 DI → D7입니다.</p>
+   <div class="shots">
+    <figure class="shot"><img src="assets/img/neopixel-wiring.jpg" width="1200" height="462" loading="lazy" alt="네오픽셀 연결 그림. 네오픽셀 +5V는 UNO 5V, DI는 7번 핀, GND는 GND에 연결한다."><figcaption>네오픽셀 연결: +5V → 5V, DI → D7, GND → GND</figcaption></figure>
+    <figure class="shot"><img src="assets/img/neopixel-numbers.jpg" width="1200" height="424" loading="lazy" alt="LED 네 개가 달린 네오픽셀 막대. 전선 쪽부터 0, 1, 2, 3번 숫자가 붙어 있다."><figcaption>전선 쪽부터 0, 1, 2, 3번</figcaption></figure>
+   </div>
+<pre><code>#include &lt;Adafruit_NeoPixel.h&gt;
+Adafruit_NeoPixel pixels(4,7,NEO_GRB+NEO_KHZ800);
+void setup() {
+  pixels.begin();
+  pixels.setBrightness(30);
+  pixels.clear();
+  pixels.setPixelColor(0,pixels.Color(255,0,0));
+  pixels.setPixelColor(1,pixels.Color(0,255,0));
+  pixels.setPixelColor(2,pixels.Color(0,0,255));
+  pixels.setPixelColor(3,pixels.Color(80,0,80));
+  pixels.show();
+}
+void loop() {}</code></pre>
+   <div class="scroll"><table class="stack"><thead><tr><th>코드</th><th>뜻</th></tr></thead><tbody>
+    <tr><td><code>pixels(4,7,…)</code></td><td>LED 4개, 데이터 핀 7번. 뒤는 이 LED의 통신 방식</td></tr>
+    <tr><td><code>setBrightness(30)</code></td><td>전체 밝기 0~255 중 30. 눈부심과 전류를 줄임</td></tr>
+    <tr><td><code>setPixelColor(번호, 색)</code></td><td>몇 번 LED를 어떤 색으로 할지 <b>저장만</b> 함</td></tr>
+    <tr><td><code>show()</code></td><td>저장한 색을 실제 LED에 <b>반영</b>. 빠뜨리면 안 켜짐</td></tr>
+   </tbody></table></div>
+  </div>
+  <div>
+   <div class="lab">
+    <h4>실험: 소리 높이 들어 보기</h4>
+    <p class="hint">버튼을 누르면 노트북 스피커로 비슷한 소리를 냅니다. 소리가 안 나면 음량을 확인하세요.</p>
+    <div class="row"><button type="button" data-hz="660" data-ms="80">통과 660 Hz</button><button type="button" data-hz="440" data-ms="150">440 Hz</button><button type="button" data-hz="220" data-ms="100">충돌 220 Hz</button></div>
+    <label for="hz" style="display:block;margin-top:12px">직접 정하기: <b id="hzV"></b> Hz</label><input type="range" id="hz" min="100" max="2000" step="10" value="880">
+    <div class="row"><button type="button" id="playHz">tone(9, <span id="hzB"></span>, 200)</button></div>
+   </div>
+   <div class="lab" style="margin-top:20px">
+    <h4>실험: 네오픽셀 색 섞기</h4>
+    <p class="hint">LED를 고르고 R, G, B를 움직여 보세요. 아래 코드 한 줄이 바뀝니다.</p>
+    <style>.pix{display:flex;gap:12px;margin:6px 0 14px}.px{flex:1;aspect-ratio:1;max-width:72px;border-radius:12px;border:3px solid var(--line);display:grid;place-items:center;font-weight:700;color:#fff;cursor:pointer;padding:0;min-height:44px;text-shadow:0 0 3px #000}.px.sel{border-color:var(--ink);outline:3px solid var(--ink);outline-offset:3px}</style>
+    <div class="pix" id="pix"></div>
+    <label for="r">R 빨강 <b id="rV"></b></label><input type="range" id="r" min="0" max="255">
+    <label for="g">G 초록 <b id="gV"></b></label><input type="range" id="g" min="0" max="255">
+    <label for="b">B 파랑 <b id="bV2"></b></label><input type="range" id="b" min="0" max="255">
+    <pre data-file="04_NeoPixel.ino · 바꿀 한 줄"><code id="pixCode"></code></pre>
+    <p class="hint" style="margin:0">해 볼 것: 노랑은 R과 G, 하늘색은 G와 B, 흰색은 셋 다 크게.</p>
+   </div>
+   <h3>게임 상황과 장치 반응 약속</h3>
+   <div class="scroll"><table class="stack"><thead><tr><th>게임 상태</th><th>네오픽셀</th><th>부저 / 움직임</th></tr></thead><tbody>
+    <tr><td>일반 조종</td><td>파랑</td><td>좌우 이동 속도에 따라 작은 기울기</td></tr>
+    <tr><td>통로 통과</td><td>초록</td><td>660 Hz, 80 ms</td></tr>
+    <tr><td>충돌(통과 실패)</td><td>빨강</td><td>220 Hz, 100 ms</td></tr>
+    <tr><td>AI 조종 중</td><td>보라</td><td>AI가 고른 방향을 화면과 교구에 반영</td></tr>
+   </tbody></table></div>
+   <p>정지하면 LED는 꺼지고 서보 목표는 90도로 돌아갑니다. 실제로 전원을 끊는 기능은 아닙니다.</p>
+  </div>
+ </div>
+ <div class="quiz" data-q="2"></div>
+</div></section>
+
+<section class="band sec" id="s4"><div class="wrap">
+ <div class="head"><div class="tag">4차시<b>4</b></div><h2>게임과 교구를 잇고, AI에게 조종을 가르치기</h2><p class="goal">목표: 노트북과 UNO가 문자 명령으로 대화하는 원리를 알고, 내 조종 예시로 k-NN AI를 학습시킨다.</p></div>
+ <div class="two">
+  <div>
+   <h3 style="margin-top:0">AI 파일럿 게임 규칙</h3>
+   <p>45초 동안 초록 통로를 통과합니다. 통과하면 10점, 통과하지 못하면 충돌 1회입니다. ← → 또는 A/D 키로 좌우 이동하고, 키를 놓으면 중립입니다. 다른 창으로 가거나 Esc를 누르면 "중단 기록"이 됩니다.</p>
+   <h3>통합 스케치 GameController.ino</h3>
+   <p>단독 실습이 끝나면 UNO에 <code>GameController.ino</code>를 올립니다. 이전 실습 코드는 지워지고 바뀝니다. 파일을 열어 아래 두 줄의 핀 번호만 배선과 맞는지 확인하고, 나머지는 바꾸지 않습니다.</p>
+<pre><code>const byte SERVO_PINS[3]={8,10,11};
+const byte BUZZER_PIN=9, PIXEL_PIN=7;</code></pre>
+   <div class="note">게임과 연결하기 전에 Arduino IDE의 <b>시리얼 모니터와 플로터를 닫습니다.</b> USB 포트는 한 프로그램만 쓸 수 있어서, IDE가 잡고 있으면 Chrome이 연결하지 못합니다.</div>
+   <h3>노트북 → UNO 명령 형식</h3>
+   <p>게임은 약 0.1초마다 USB로 짧은 <b>문자열</b>을 보냅니다. UNO는 받은 글자를 쉼표로 나눠 읽고 목표 각도와 색을 바꿉니다. 1.5초 동안 명령이 끊기면 UNO가 스스로 중립(90도)으로 돌아가는 안전장치도 있습니다.</p>
+   <div class="scroll"><table class="stack"><thead><tr><th>명령</th><th>뜻</th></tr></thead><tbody>
+    <tr><td><code>PING</code></td><td>살아 있니? 응답 확인</td></tr>
+    <tr><td><code>ARM</code></td><td>모터 활성. 이후 명령에 따라 움직임</td></tr>
+    <tr><td><code>STOP</code></td><td>90도 중립으로 복귀</td></tr>
+    <tr><td><code>M,90,91,89,0</code></td><td>A 90도, B 91도, C 89도, 마지막 숫자는 상태 모드: 0 일반(파랑), 1 AI(보라), 2 통과(초록+소리), 3 충돌(빨강+소리)</td></tr>
+   </tbody></table></div>
+   <h3>연결 순서</h3>
+   <ol class="steps">
+    <li>USB 없이 키보드 게임부터 해 보며 조종을 익힙니다.</li>
+    <li>GameController 업로드 → 게임의 "UNO 연결" → 포트 선택. "UNO 연결 · 모터 비활성"이 뜨면 성공입니다.</li>
+    <li>"배선 확인과 개별 모터 시험"에서 A/B/C를 ±2도씩 시험합니다. 0.7초 뒤 중심으로 돌아오면 정상, 걸리거나 떨리면 바로 정지합니다.</li>
+    <li>"게임 움직임을 교구에 반영" 체크 → 모터 활성 → 게임 시작. 게임이 끝날 때마다 모터 활성이 풀립니다.</li>
+   </ol>
+  </div>
+  <div>
+   <div class="lab">
+    <h4>실험: 명령 해독기</h4>
+    <p class="hint">UNO가 받는 문자열을 입력해 보세요. 예: M,93,87,90,0 / ARM / STOP</p>
+    <label for="cmd" style="font-size:14px">명령 문자열</label>
+    <input id="cmd" value="M,90,91,89,0" style="width:100%;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);font-family:'JetBrains Mono',monospace" autocomplete="off" spellcheck="false">
+    <div id="cmdOut" style="margin-top:10px;font-size:15px"></div>
+   </div>
+   <h3>AI가 배우는 것: 입력 3개와 정답 1개</h3>
+   <p>AI는 "어떤 상황에서 사람이 어느 쪽을 눌렀나"를 예시로 모읍니다. 게임이 진행되는 동안 아래 값들이 한 줄씩 저장됩니다.</p>
+   <div class="scroll"><table class="stack"><thead><tr><th>종류</th><th>이름</th><th>뜻</th></tr></thead><tbody>
+    <tr><td>입력 1</td><td><code>target_error</code></td><td>통로 중심과 우주선의 좌우 위치 차이</td></tr>
+    <tr><td>입력 2</td><td><code>lateral_velocity</code></td><td>지금 좌우로 움직이는 속도</td></tr>
+    <tr><td>입력 3</td><td><code>distance_to_gate</code></td><td>다음 통로까지 남은 세로 거리</td></tr>
+    <tr><td>정답</td><td><code>action</code></td><td>왼쪽 −1 / 중립 0 / 오른쪽 1</td></tr>
+   </tbody></table></div>
+   <p>세 입력은 비교하기 좋게 범위를 맞춘(<b>정규화</b>) 값이라 미터나 각도 같은 실제 단위가 아닙니다.</p>
+  </div>
+ </div>
+ <h3>k-NN: 가장 비슷한 예시 5개에게 물어보기</h3>
+ <div class="two">
+  <div>
+   <p><b>k-NN(k-최근접 이웃)</b>은 가장 단순한 머신러닝 방법 중 하나입니다. 새 상황이 오면 저장된 예시 중 <b>가장 가까운 k개</b>를 찾아 가장 많이 나온 답을 고릅니다. 이 게임은 k = 5입니다. 공식을 외우는 게 아니라 "비슷한 상황에서 내가 했던 행동을 따라 한다"는 원리입니다.</p>
+   <p>예시 5개 중 왼쪽 3, 중립 1, 오른쪽 1이면 왼쪽을 고릅니다. 게임 화면에 나오는 <b>60%는 3/5 투표 비율</b>이지, 성공률이나 정확도가 아닙니다.</p>
+   <h3>AI 조종이 불안정할 때 볼 것</h3>
+   <ul>
+    <li>한쪽 방향 예시만 많지 않은가? 키를 놓은 <b>중립</b> 예시도 있는가?</li>
+    <li>충돌을 반복한 조종을 그대로 가르치지 않았는가?</li>
+    <li>학습한 코스에서만 잘하고 새 코스에서는 못하지 않는가?</li>
+   </ul>
+   <p>학습 조건: 코스 1, 2에서 총 30개 이상, 방향별 5개 이상. 모델은 저장되지 않으므로 창을 닫으면 다음 시간에 다시 학습합니다.</p>
+   <div class="scroll"><table class="stack"><thead><tr><th>구분</th><th>누가 판단 규칙을 만드나</th></tr></thead><tbody>
+    <tr><td>규칙 제어</td><td>사람이 "충돌하면 빨강"처럼 조건과 결과를 직접 정함</td></tr>
+    <tr><td>AI 판단</td><td>내 조종 예시에서 비슷한 상황을 찾아 방향을 고름</td></tr>
+    <tr><td>바이브코딩</td><td>원하는 기능을 AI 도구에 설명하고 코드 수정을 도움받음</td></tr>
+   </tbody></table></div>
+  </div>
+  <div class="lab">
+   <h4>실험: 그래프를 눌러 AI에게 물어보기</h4>
+   <p class="hint">점은 학습 예시입니다(화면용으로 만든 예시, 입력 2개만 표시). 아무 곳이나 누르면 가장 가까운 5개가 선으로 이어지고 투표합니다.</p>
+   
+   <div class="fig" style="min-height:330px;cursor:crosshair;background:#fff;border:1.5px solid var(--ink);border-radius:12px"><svg id="knn" aria-label="k-NN 예시 산점도. 왼쪽 예시는 왼쪽 삼각형, 중립은 네모, 오른쪽은 오른쪽 삼각형"></svg></div>
+   <p class="hint" style="margin:8px 0 0"><b style="color:#0072B2">◀ 파랑 삼각형</b> 왼쪽 · <b style="color:#555">■ 회색 네모</b> 중립 · <b style="color:#b34700">▶ 주황 삼각형</b> 오른쪽 · ◎ 지금 상황</p>
+   <div class="kv"><div>왼쪽 −1<b id="vL"></b></div><div>중립 0<b id="vN"></b></div><div>오른쪽 1<b id="vR"></b></div><div>AI 선택<b id="vAns"></b></div></div>
+   <div class="row"><button type="button" id="bias">중립 예시 빼고 학습</button><button type="button" id="reset">예시 원래대로</button></div>
+   <p class="hint" style="margin:10px 0 0">가로: target_error (왼쪽일수록 통로가 왼쪽) · 세로: lateral_velocity. 중립 예시를 빼면 AI가 가만히 있어야 할 때도 좌우로 흔들립니다.</p>
+  </div>
+ </div>
+ <div class="quiz" data-q="3"></div>
+</div></section>
+
+<section class="band sec" id="s5"><div class="wrap">
+ <div class="head"><div class="tag">5차시<b>5</b></div><h2>데이터로 비교하고, 바이브코딩으로 확장하기</h2><p class="goal">목표: 공정한 비교 실험을 해서 CSV를 엑셀 피벗으로 분석하고, 결론을 한 문단으로 쓴다.</p></div>
+ <div class="two">
+  <div>
+   <h3 style="margin-top:0">공정한 비교 실험</h3>
+   <p>"내 AI가 나보다 잘할까?"를 비교하려면 <b>한 번에 한 가지 조건만</b> 바꿔야 합니다. 같은 코스, 같은 모델로 사람과 AI가 각각 한 번씩 비행합니다.</p>
+   <ol class="steps">
+    <li>같은 창에서 학습이 끝났는지 확인합니다. 새로 열었다면 코스 1, 2로 다시 학습합니다.</li>
+    <li>학습 예시 수집을 <b>끄고</b>, 코스 42, 43, 44에서 keyboard와 ai를 한 번씩 완료합니다. 총 6게임입니다.</li>
+    <li>평가 중에는 다시 학습하지 않습니다. 중단한 게임은 다시 하고, 분석에서는 completed=0을 뺍니다.</li>
+   </ol>
+   <h3>CSV와 열 읽기</h3>
+   <p><b>CSV</b>는 값을 쉼표로 나눠 적은 텍스트 표 파일입니다. "게임 결과 CSV"를 누르면 <code>flight_results.csv</code>가 저장됩니다. 기록은 브라우저 메모리에만 있으니 <b>창을 닫거나 새로고침하기 전에</b> 저장합니다.</p>
+   <div class="scroll"><table class="stack"><thead><tr><th>열</th><th>항목</th><th>뜻</th></tr></thead><tbody>
+    <tr><td>A~C</td><td>run_id / mode / seed</td><td>실행 번호 / keyboard 또는 ai / 코스 번호</td></tr>
+    <tr><td>D~F</td><td>duration_s / passes / misses</td><td>진행 시간(초) / 통과 수 / 충돌 수</td></tr>
+    <tr><td>G~H</td><td>score / training_count</td><td>점수 / 학습 모델의 예시 개수</td></tr>
+    <tr><td>I</td><td>completed</td><td>완료 1 / 중단 0</td></tr>
+   </tbody></table></div>
+   <h3>엑셀 작업 순서</h3>
+   <ol class="steps">
+    <li>데이터 탭 → 텍스트/CSV에서 → 파일 원본 UTF-8, 구분 기호 쉼표 → 로드. A~I 9개 열인지 확인하고 시트 이름을 <b>원자료</b>로 바꿉니다.</li>
+    <li>새 시트 <b>분석자료</b>에 제목 행과, completed=1이고 seed가 42·43·44인 첫 완료 기록 6행을 복사합니다(A1:I7). 높은 점수만 골라 넣지 않습니다.</li>
+    <li>A1:I7 선택 → 삽입 → 피벗 테이블. 행 seed, 열 mode, 값 score(<b>합계가 아니라 평균</b>), 필터 completed=1.</li>
+    <li>점수 평균과 충돌 평균은 단위가 다르니 묶은 세로 막대 그래프를 따로 만듭니다.</li>
+   </ol>
+   <h3>수식으로 검산하기 (더 해보기)</h3>
+<pre><code>=IFERROR(AVERAGEIFS(
+ 분석자료!$G$2:$G$7,
+ 분석자료!$B$2:$B$7,"keyboard",
+ 분석자료!$I$2:$I$7,1,
+ 분석자료!$C$2:$C$7,42),"")</code></pre>
+   <p>뜻: "G열(점수) 중에서, B열이 keyboard이고 I열이 1이고 C열이 42인 행만 평균 내라. 오류면 빈칸." <code>$</code>는 복사해도 범위가 움직이지 않게 고정하는 표시입니다.</p>
+  </div>
+  <div>
+   <div class="lab">
+    <h4>실험: 걸러 내기가 평균을 바꾼다</h4>
+    <p class="hint">아래는 화면용 예시 기록 9개입니다. 조건을 켜고 끄며 피벗 평균이 어떻게 바뀌는지 보세요.</p>
+    <label class="row" style="gap:10px;margin-bottom:8px"><input type="checkbox" id="filt" checked style="width:22px;height:22px;accent-color:var(--teal)"> completed=1 이고 seed 42·43·44만 사용</label>
+    <div class="scroll"><table id="raw" style="font-size:13.5px;font-variant-numeric:tabular-nums"></table></div>
+    <div id="pivot"></div>
+   </div>
+   <div class="note">결론 틀: 세 평가 코스에서 평균 점수는 keyboard __점, ai __점이었다. 코스 __에서 차이가 가장 컸고, 원인으로 __을(를) 생각했다. AI가 사람보다 높아야 성공인 것이 아니라, <b>수치와 이유를 연결</b>하는 것이 목표입니다.</div>
+   <h3>바이브코딩 프롬프트 만들기</h3>
+   <p>AI 코딩 도구에게는 <b>무엇을 유지하고, 무엇 하나를 바꿀지</b>를 구체적으로 말합니다.</p>
+   <pre style="white-space:pre-wrap"><code>첨부한 게임 HTML을 바탕으로 우주 배경을 바다 탐험 배경으로 바꿔 줘.
+키보드, k-NN 학습, CSV 열 순서, 9600 baud, UNO 통신 명령, 정지 기능은 유지해 줘.
+추가 센서나 라이브러리 없이 HTML 한 파일로 만들어 줘.
+바뀐 부분과 시험 순서를 설명해 줘.</code></pre>
+   <h3>AI가 고친 코드 검증하기</h3>
+   <ol class="steps">
+    <li>원본을 복사해 두고, USB 없이 시작·종료·학습·AI 조종·CSV 저장을 확인합니다.</li>
+    <li>코스 번호, CSV 9개 열, completed 구분이 그대로인지 봅니다.</li>
+    <li>선생님과 개별 모터 시험 후 교구를 연결하고 Esc로 정지되는지 확인합니다. 핀, 전원, 통신 형식, 정지 기능은 바꾸지 않습니다.</li>
+   </ol>
+  </div>
+ </div>
+ <div class="quiz" data-q="4"></div>
+</div></section>
+
+<style>
+.chk{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px}
+.chk label{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:12px 14px;cursor:pointer;min-height:44px}
+.chk label:has(input:checked){background:color-mix(in srgb,var(--mint) 70%,#fff)}
+.chk input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:var(--teal)}
+.prog{height:16px;background:#fff;border:2px solid var(--ink);border-radius:999px;overflow:hidden;margin:6px 0 18px}.prog div{height:100%;background:var(--teal);transition:width .3s}
+.quiz{margin-top:30px;background:#fff;border:2px solid var(--ink);border-radius:18px;padding:18px}
+.quiz h4{margin:0 0 10px;font-size:18px}
+.qi{margin:0 0 16px}.qi p{font-weight:600;margin:0 0 8px}
+.qi .row button{border:2px solid var(--ink);background:#fff;font-weight:500;text-align:left;border-radius:12px}
+.qi button.right{border:3px solid var(--ok);background:#e4f6ec;font-weight:800}.qi button.right::before{content:"✓ 정답 · ";color:var(--ok)}
+.qi button.wrong{border:3px dashed var(--no);background:#fdecea}.qi button.wrong::before{content:"✗ ";color:var(--no);font-weight:800}
+.qi .fb{font-size:15px;margin-top:6px}
+</style>
+<section class="band sec" id="check"><div class="wrap">
+ <div class="head"><div class="tag">점검<b>✓</b></div><h2>나의 비행 체크리스트</h2><p class="goal">수업이 끝날 때마다 해낸 것에 체크하세요. 이 브라우저에 기억됩니다.</p></div>
+ <div class="prog"><div id="progBar" style="width:0"></div></div>
+ <ul class="chk" id="chk"></ul>
+</div></section>
+
+<section class="band sec" id="words"><div class="wrap">
+ <div class="head"><div class="tag">사전<b>가</b></div><h2>처음 보는 용어 모음</h2><p class="goal">수업 중 모르는 말이 나오면 여기서 찾으세요.</p></div>
+ <div class="scroll"><table class="stack" id="gloss"><thead><tr><th>용어</th><th>쉬운 설명</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="help"><div class="wrap">
+ <div class="head"><div class="tag">도움<b>?</b></div><h2>문제가 생기면 여기부터</h2><p class="goal">어느 단계에서 멈췄는지(업로드, 연결, 조립)와 오류 문구를 함께 선생님께 알려 주세요.</p></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>증상</th><th>먼저 확인할 것</th></tr></thead><tbody>
+  <tr><td>업로드 실패</td><td>보드가 Arduino Uno인지, 포트가 맞는지, 데이터용 USB 케이블인지, 포트를 쓰는 다른 프로그램(게임, 시리얼 모니터)을 닫았는지</td></tr>
+  <tr><td>포트가 여러 개 보임</td><td>USB를 뽑았다 다시 꽂으면 새로 생기는 포트가 UNO</td></tr>
+  <tr><td>UNO 연결 실패(게임)</td><td>데스크톱 Chrome인지, IDE 시리얼 모니터·플로터를 닫았는지, 포트를 맞게 골랐는지</td></tr>
+  <tr><td>모터가 안 움직임</td><td>GameController를 올렸는지, 모터 활성을 눌렀는지, "게임 반영"을 체크했는지, 교구 전원</td></tr>
+  <tr><td>방향이 반대, 기구가 걸림</td><td>정지 → A/B/C 배선, 혼 위치, 방향 설정 확인 → 개별 ±2도 시험</td></tr>
+  <tr><td>네오픽셀이 안 켜짐</td><td><code>show()</code>를 썼는지, DI가 D7에 꽂혔는지, 5V·GND</td></tr>
+  <tr><td>부저가 한 번만 울림</td><td>정상입니다. 코드가 setup에 있어서 그렇습니다. 리셋 버튼으로 다시 듣기</td></tr>
+  <tr><td>AI가 학습 버튼을 못 누름</td><td>예시 30개 이상, 방향별 5개 이상인지. 중립도 모았는지</td></tr>
+  <tr><td>CSV가 사라짐</td><td>새로고침하거나 창을 닫으면 지워짐. 게임마다 바로 저장</td></tr>
+ </tbody></table></div>
+ <p style="color:var(--mut);font-size:14px;margin-top:18px">원주고 AIoT 피지컬AI 수업 학생용 트레이닝 교실입니다. 실험 속 예시 데이터는 이해를 돕기 위해 만든 값이라 여러분의 실제 게임 결과와는 다릅니다. 막히는 부분은 수업 시간에 선생님께 질문하세요.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const hl=el=>{const src=el.textContent;const re=/(\/\/[^\n]*)|("[^"\n]*"|'[^'\n]*')|\b(void|const|byte|int|if|for|return|while|char|bool|unsigned|long)\b|(#include)|\b(\d+)\b|\b([A-Za-z_]\w*)(?=\()/g;let o='',i=0,m;const e=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));while((m=re.exec(src))){o+=e(src.slice(i,m.index));const c=m[1]?'c':m[2]?'s':m[3]||m[4]?'k':m[5]?'n':'f';o+=`<span class="tk-${c}">${e(m[0])}</span>`;i=re.lastIndex;}el.innerHTML=o+e(src.slice(i));};
+const FILES=[['LED_BUILTIN','01_LED.ino'],['SERVO_PINS','GameController.ino · 핀 확인'],['PINS[3]','02_ServoCenter.ino · 조립 전 90도 맞추기'],['BUZZER=9','03_Buzzer.ino'],['pixels(4,7','04_NeoPixel.ino'],['AVERAGEIFS','엑셀 수식'],['바다 탐험','AI 코딩 도구에 보낼 프롬프트'],['setPixelColor(','실험에서 만든 코드']];
+document.querySelectorAll('pre:not([data-file])').forEach(p=>{const tx=p.textContent;const f=FILES.find(x=>tx.includes(x[0]));p.dataset.file=f?f[1]:'code';const c=p.querySelector('code');if(c&&!/AVERAGEIFS|바다 탐험/.test(tx))hl(c);});
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;if(RM)document.querySelectorAll('.coaster animateMotion').forEach(a=>a.remove());
+
+/* 항로도 */
+const rs=$('route');
+const st=[['키보드','입력','← → / A D'],['노트북','처리','게임 + k-NN AI'],['USB','연결','M,90,91,89,0'],['UNO R3','제어','명령 해석'],['서보·빛·소리','출력','기울기·색·삐']];
+const drawRoute=()=>{const W=rs.clientWidth,H=rs.clientHeight;if(!W)return;const v=W<620;let s='';const pts=st.map((_,i)=>v?[W*0.5,40+i*(H-80)/(st.length-1)]:[60+i*(W-120)/(st.length-1),H*0.46]);
+const PC=['#c9f1e2','#e4ddff','#d2e9ff','#fff0a8','#ffd6e5'],INK='#1f1b3a',MUT='#4a4663';
+s+=`<path id="rp" d="M${pts.map(p=>p.join(' ')).join(' L')}" stroke="#7d6fe0" stroke-width="5" stroke-dasharray="2 11" stroke-linecap="round" fill="none"/>`;
+pts.forEach((p,i)=>{const r=v?22:Math.min(38,W/24);s+=`<circle cx="${p[0]+3}" cy="${p[1]+4}" r="${r}" fill="${INK}"/><circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${PC[i]}" stroke="${INK}" stroke-width="2.5"/><text x="${p[0]}" y="${p[1]+6}" text-anchor="middle" font-size="${v?15:18}" font-weight="800" fill="${INK}">${i+1}</text>`;
+if(v){s+=`<text x="${p[0]+34}" y="${p[1]-2}" font-size="16" font-weight="800" fill="${INK}">${st[i][0]} · ${st[i][1]}</text><text x="${p[0]+34}" y="${p[1]+18}" font-size="14" fill="${MUT}">${st[i][2]}</text>`;}
+else{s+=`<text x="${p[0]}" y="${p[1]+r+28}" text-anchor="middle" font-size="16" font-weight="800" fill="${INK}">${st[i][0]}</text><text x="${p[0]}" y="${p[1]+r+48}" text-anchor="middle" font-size="14" fill="${MUT}">${st[i][1]} · ${st[i][2]}</text>`;}});
+if(!RM)s+=`<circle r="9" fill="#ffb3cf" stroke="${INK}" stroke-width="2.5"><animateMotion dur="5s" repeatCount="indefinite"><mpath href="#rp"/></animateMotion></circle>`;
+rs.setAttribute('viewBox',`0 0 ${W} ${H}`);rs.innerHTML=s;if(v&&rs.parentNode.style.minHeight!=='420px')rs.parentNode.style.minHeight='420px';if(!v)rs.parentNode.style.minHeight='';};
+const roR=new ResizeObserver(drawRoute);roR.observe(rs);
+
+/* 1차시 LED */
+let on=false,tmr;const led=$('led');
+const upB=()=>{const a=+$('onMs').value,b=+$('offMs').value;$('onV').textContent=a;$('offV').textContent=b;$('blinkTxt').textContent=`한 번 깜박이는 주기 ${((a+b)/1000).toFixed(1)}초, 1분에 약 ${Math.round(60000/(a+b))}번`;
+$('blinkCode').textContent=`void setup() {\n  pinMode(LED_BUILTIN, OUTPUT);\n}\nvoid loop() {\n  digitalWrite(LED_BUILTIN, HIGH);\n  delay(${a});\n  digitalWrite(LED_BUILTIN, LOW);\n  delay(${b});\n}`;hl($('blinkCode'));};
+const tick=()=>{on=!on;led.classList.toggle('on',on);tmr=setTimeout(tick,on?+$('onMs').value:+$('offMs').value);};
+['onMs','offMs'].forEach(i=>$(i).addEventListener('input',upB));upB();tick();
+
+/* 2차시 서보 */
+const dial=$('dial');
+const drawDial=()=>{const W=dial.clientWidth,H=dial.clientHeight;if(!W)return;const a=+$('ang').value,cx=W/2,cy=H-26,R=Math.min(W*0.4,H-50);const th=Math.PI-a*Math.PI/180;let s=`<path d="M${cx-R} ${cy} A${R} ${R} 0 0 1 ${cx+R} ${cy}" fill="none" stroke="${css('--line')}" stroke-width="14" stroke-linecap="round"/>`;
+[0,45,90,135,180].forEach(d=>{const t=Math.PI-d*Math.PI/180;s+=`<text x="${cx+(R+18)*Math.cos(t)}" y="${cy-(R+18)*Math.sin(t)+5}" text-anchor="middle" font-size="13" fill="${css('--mut')}">${d}°</text>`;});
+s+=`<rect x="${cx-34}" y="${cy-14}" width="68" height="34" rx="6" fill="#2f5fd0"/><line x1="${cx}" y1="${cy}" x2="${cx+R*.85*Math.cos(th)}" y2="${cy-R*.85*Math.sin(th)}" stroke="#ffffff" stroke-width="14" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${cx+R*.85*Math.cos(th)}" y2="${cy-R*.85*Math.sin(th)}" stroke="${css('--ink')}" stroke-width="2" stroke-dasharray="1 6"/><circle cx="${cx}" cy="${cy}" r="9" fill="#ffffff" stroke="#1d3f94" stroke-width="3"/>`;
+dial.setAttribute('viewBox',`0 0 ${W} ${H}`);dial.innerHTML=s;};
+const upS=()=>{const a=+$('ang').value;$('angV').textContent=a;const us=Math.round(544+a*(2400-544)/180);$('pulse').textContent=(us/1000).toFixed(2)+' ms';$('pbar').style.width=(us/20000*100*4)+'%';drawDial();};
+$('ang').addEventListener('input',upS);const roD=new ResizeObserver(upS);roD.observe(dial);
+const plate=$('plate');
+const drawPlate=()=>{const W=plate.clientWidth,H=plate.clientHeight;if(!W)return;const x=+$('tilt').value,A=90,B=Math.round((90+3*x)*10)/10,C=Math.round((90-3*x)*10)/10;$('tiltV').textContent=x.toFixed(1);$('aV').textContent=A+'°';$('bV').textContent=B+'°';$('cV').textContent=C+'°';
+const base=H-20,bx=W*0.22,cx=W*0.78,mid=W/2,k=7,hb=70+(B-90)*k,hc=70+(C-90)*k,ha=70;let s=`<rect x="${W*0.1}" y="${base}" width="${W*0.8}" height="10" rx="4" fill="${css('--mut')}"/>`;
+[[bx,hb,'B'],[mid,ha,'A'],[cx,hc,'C']].forEach(([px,h,n])=>{s+=`<rect x="${px-7}" y="${base-h}" width="14" height="${h}" rx="3" fill="${n==='A'?css('--line'):css('--teal')}"/><text x="${px}" y="${base-8}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${n}</text>`;});
+const yb=base-hb,yc=base-hc,ext=W*0.06,sl=(yc-yb)/(cx-bx);s+=`<line x1="${bx-ext}" y1="${yb-ext*sl}" x2="${cx+ext}" y2="${yc+ext*sl}" stroke="${css('--acc')}" stroke-width="12" stroke-linecap="round"/>`;
+plate.setAttribute('viewBox',`0 0 ${W} ${H}`);plate.innerHTML=s;};
+$('tilt').addEventListener('input',drawPlate);const roP=new ResizeObserver(drawPlate);roP.observe(plate);
+
+/* 3차시 소리 */
+let ac;const beep=(hz,ms)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=hz;g.gain.value=0.06;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+ms/1000);}catch(e){}};
+document.querySelectorAll('[data-hz]').forEach(b=>b.addEventListener('click',()=>beep(+b.dataset.hz,+b.dataset.ms)));
+const upH=()=>{$('hzV').textContent=$('hz').value;$('hzB').textContent=$('hz').value;};$('hz').addEventListener('input',upH);upH();
+$('playHz').addEventListener('click',()=>beep(+$('hz').value,200));
+
+/* 3차시 네오픽셀 */
+const px=[[255,0,0],[0,255,0],[0,0,255],[80,0,80]];let sel=0;
+const drawPx=()=>{$('pix').innerHTML=px.map((c,i)=>`<button type="button" class="px${i===sel?' sel':''}" data-i="${i}" aria-label="${i}번 LED" style="background:rgb(${c.join(',')})">${i}</button>`).join('');const c=px[sel];['r','g','b'].forEach((k,j)=>$(k).value=c[j]);$('rV').textContent=c[0];$('gV').textContent=c[1];$('bV2').textContent=c[2];
+$('pixCode').textContent=`pixels.setPixelColor(${sel},pixels.Color(${c.join(',')}));\npixels.show();`;hl($('pixCode'));};
+$('pix').addEventListener('click',e=>{const b=e.target.closest('.px');if(b){sel=+b.dataset.i;drawPx();}});
+['r','g','b'].forEach((k,j)=>$(k).addEventListener('input',()=>{px[sel][j]=+$(k).value;drawPx();}));drawPx();
+
+/* 4차시 명령 해독 */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const parse=()=>{const t=$('cmd').value.trim().toUpperCase();let h='';
+if(t==='PING')h='응답 확인 요청. UNO가 살아 있으면 대답합니다.';else if(t==='ARM')h='모터 활성. 이제부터 M 명령에 따라 서보가 움직입니다.';else if(t==='STOP')h='세 서보의 목표를 90도 중립으로 되돌립니다.';
+else{const p=t.split(',');if(p[0]==='M'&&p.length===5&&p.slice(1).every(x=>x!==''&&!isNaN(x))){const n=p.slice(1).map(Number);const names=['A (D8)','B (D10)','C (D11)'];h=names.map((nm,i)=>`<div>${nm} 목표 <b>${n[i]}°</b>${Math.abs(n[i]-90)>3?' <span style="color:var(--no)">수업 기본 범위 90±3도 밖</span>':''}</div>`).join('')+`<div>색상 모드 <b>${n[3]}</b>${({0:' (일반 조종, 파랑)',1:' (AI 조종, 보라)',2:' (통과, 초록 + 660Hz)',3:' (충돌, 빨강 + 220Hz)'})[n[3]]||' (정해지지 않은 번호라 LED가 꺼집니다)'}</div>`;}
+else h=`<span style="color:var(--no)">"${esc(t)}"는 형식이 맞지 않아요. M,숫자,숫자,숫자,숫자 처럼 쉼표 4개가 필요합니다.</span>`;}
+$('cmdOut').innerHTML=h;};$('cmd').addEventListener('input',parse);parse();
+
+/* 4차시 k-NN */
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const mk=()=>{seed=7;const a=[];for(let i=0;i<46;i++){const e=rnd()*2-1,v=rnd()*2-1;const sc=e-0.6*v;let y=sc>0.35?1:sc<-0.35?-1:0;if(rnd()<0.08)y=[-1,0,1][Math.floor(rnd()*3)];a.push({e,v,y});}return a;};
+let data=mk(),q={e:0.25,v:-0.1};const ks=$('knn');const M=34;
+const drawK=()=>{const W=ks.clientWidth,H=ks.clientHeight;if(!W)return;const X=e=>M+(e+1)/2*(W-2*M),Y=v=>H-M-(v+1)/2*(H-2*M);
+const nn=data.map(d=>({d,dist:Math.hypot(d.e-q.e,d.v-q.v)})).sort((a,b)=>a.dist-b.dist).slice(0,5);const cnt={'-1':0,'0':0,'1':0};nn.forEach(n=>cnt[n.d.y]++);
+const best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||Math.abs(a)-Math.abs(b))[0];
+let s=`<rect x="${M}" y="${M}" width="${W-2*M}" height="${H-2*M}" fill="none" stroke="${css('--line')}"/><line x1="${X(0)}" y1="${M}" x2="${X(0)}" y2="${H-M}" stroke="${css('--line')}"/><line x1="${M}" y1="${Y(0)}" x2="${W-M}" y2="${Y(0)}" stroke="${css('--line')}"/>`;
+s+=`<text x="${W-M}" y="${H-10}" text-anchor="end" font-size="13" fill="${css('--mut')}">target_error →</text><text x="${M}" y="${M-10}" font-size="13" fill="${css('--mut')}">↑ velocity</text>`;
+nn.forEach(n=>{s+=`<line x1="${X(q.e)}" y1="${Y(q.v)}" x2="${X(n.d.e)}" y2="${Y(n.d.v)}" stroke="${css('--ink')}" stroke-width="1.5"/>`;});
+data.forEach(d=>{const near=nn.some(n=>n.d===d),x=X(d.e),y=Y(d.v),r=near?10:7,st=near?`stroke="${css('--ink')}" stroke-width="2.5"`:'stroke="#fff" stroke-width="1"';
+if(d.y<0)s+=`<path d="M${x-r} ${y}L${x+r*.8} ${y-r}L${x+r*.8} ${y+r}Z" fill="#0072B2" ${st}/>`;
+else if(d.y>0)s+=`<path d="M${x+r} ${y}L${x-r*.8} ${y-r}L${x-r*.8} ${y+r}Z" fill="#D55E00" ${st}/>`;
+else s+=`<rect x="${x-r*.72}" y="${y-r*.72}" width="${r*1.44}" height="${r*1.44}" fill="#6B6B6B" ${st}/>`;});
+s+=`<circle cx="${X(q.e)}" cy="${Y(q.v)}" r="10" fill="${css('--bg')}" stroke="${css('--ink')}" stroke-width="3"/><circle cx="${X(q.e)}" cy="${Y(q.v)}" r="3" fill="${css('--ink')}"/>`;
+ks.setAttribute('viewBox',`0 0 ${W} ${H}`);ks.innerHTML=s;
+$('vL').textContent=cnt['-1']+'/5';$('vN').textContent=cnt['0']+'/5';$('vR').textContent=cnt['1']+'/5';$('vAns').textContent=({'-1':'왼쪽','0':'중립','1':'오른쪽'})[best]+' '+Math.round(cnt[best]/5*100)+'%';
+ks._X=[W,H];};
+ks.addEventListener('click',e=>{const r=ks.getBoundingClientRect(),W=r.width,H=r.height;q={e:Math.max(-1,Math.min(1,((e.clientX-r.left)-M)/(W-2*M)*2-1)),v:Math.max(-1,Math.min(1,((H-M)-(e.clientY-r.top))/(H-2*M)*2-1))};drawK();});
+$('bias').addEventListener('click',()=>{data=data.filter(d=>d.y!==0);drawK();});$('reset').addEventListener('click',()=>{data=mk();drawK();});
+const roK=new ResizeObserver(drawK);roK.observe(ks);
+
+/* 5차시 피벗 */
+const rows=[[1,'keyboard',1,45,7,4,70,0,1],[2,'keyboard',2,45,8,3,80,31,1],[3,'keyboard',42,45,9,2,90,48,1],[4,'ai',42,45,6,5,60,48,1],[5,'keyboard',43,21,3,2,30,48,0],[6,'keyboard',43,45,8,3,80,48,1],[7,'ai',43,45,7,4,70,48,1],[8,'keyboard',44,45,10,1,100,48,1],[9,'ai',44,45,5,6,50,48,1]];
+const hd=['run_id','mode','seed','duration_s','passes','misses','score','training_count','completed'];
+const drawPv=()=>{const f=$('filt').checked;const ok=r=>!f||(r[8]===1&&[42,43,44].includes(r[2]));
+$('raw').innerHTML=`<tr>${hd.map(h=>`<th>${h}</th>`).join('')}</tr>`+rows.map(r=>`<tr style="opacity:${ok(r)?1:.35}">${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+const use=rows.filter(ok);const seeds=[...new Set(use.map(r=>r[2]))].sort((a,b)=>a-b);const avg=(m,s)=>{const a=use.filter(r=>r[1]===m&&(s==null||r[2]===s)).map(r=>r[6]);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null;};
+const fm=v=>v==null?'–':(Math.round(v*10)/10);const bar=(v,c)=>v==null?'':`<div style="height:10px;border-radius:3px;background:${c};width:${v}%"></div>`;
+let h=`<h4 style="margin:14px 0 6px">피벗: 평균 score (행 seed × 열 mode)</h4><div class="scroll"><table style="font-variant-numeric:tabular-nums"><tr><th>seed</th><th style="text-align:right">keyboard</th><th style="text-align:right">ai</th></tr>`;
+seeds.forEach(s=>{const k=avg('keyboard',s),a=avg('ai',s);h+=`<tr><td>${s}</td><td style="text-align:right">${fm(k)}${bar(k,'var(--teal)')}</td><td style="text-align:right">${fm(a)}${bar(a,'var(--acc)')}</td></tr>`;});
+const K=avg('keyboard'),A=avg('ai');h+=`<tr><th>총합계(평균)</th><th style="text-align:right">${fm(K)}</th><th style="text-align:right">${fm(A)}</th></tr></table></div>`;
+h+=`<p class="hint" style="margin:6px 0 0">${f?'평가 코스의 완료 기록 6개만 비교했습니다.':'학습용 코스(1, 2)와 중단 기록(run 5)까지 섞여 keyboard 평균이 달라졌습니다. 그래서 거르는 단계가 중요합니다.'}</p>`;$('pivot').innerHTML=h;};
+$('filt').addEventListener('change',drawPv);drawPv();
+
+/* 퀴즈 */
+const Q=[
+[['delay(1000)은 몇 초 기다리나요?',['0.1초','1초','10초'],1,'delay의 단위는 ms(1/1000초)라서 1000 ms = 1초입니다.'],['loop() 안의 코드는 어떻게 실행되나요?',['리셋할 때 한 번','전원이 있는 동안 계속 반복','버튼을 누를 때만'],1,'setup은 한 번, loop는 계속 반복합니다.'],['이 교구에서 서보모터는 어떤 장치인가요?',['센서(입력)','액추에이터(출력)','통신 장치'],1,'명령을 받아 움직이므로 출력 장치입니다. 이 교구에는 센서가 없습니다.']],
+[['서보 write(90)이 뜻하는 것은?',['상판이 정확히 90도로 측정됨','축에 90도 위치를 명령함','90초 동안 회전'],1,'명령값일 뿐 측정값이 아닙니다. 수평은 눈으로 확인합니다.'],['혼과 연결봉은 언제 끼우나요?',['90도를 맞춘 다음, 전원을 분리하고','업로드 전에 먼저','모터가 돌아가는 동안'],0,'90도 기준을 먼저 맞추고 전원을 분리한 뒤 조립합니다.'],['for(byte i=0;i<3;i++)는 몇 번 반복하나요?',['2번','3번','4번'],1,'i가 0, 1, 2일 때 세 번 실행됩니다.']],
+[['setPixelColor만 쓰고 LED가 안 켜졌다. 빠진 것은?',['pixels.show()','delay()','tone()'],0,'setPixelColor는 저장만, show가 실제 LED에 반영합니다.'],['부저에서 높은 소리를 내려면?',['주파수를 높인다','duration을 늘린다','핀 번호를 바꾼다'],0,'주파수(Hz)가 높을수록 높은 소리입니다.'],['노랑을 만들려면 RGB를 어떻게?',['R과 B','R과 G','G와 B'],1,'빨강 빛과 초록 빛을 섞으면 노랑으로 보입니다.']],
+[['게임 화면의 "60%"는 무엇인가요?',['AI 정확도','가까운 예시 5개 중 3개가 같은 방향','게임 성공률'],1,'k=5 투표에서 3표를 얻었다는 비율입니다.'],['Chrome이 UNO에 연결을 못 한다. 먼저 할 일은?',['IDE 시리얼 모니터 닫기','코드 다시 쓰기','USB를 여러 번 흔들기'],0,'포트는 한 프로그램만 쓸 수 있습니다.'],['명령이 1.5초 동안 끊기면 UNO는?',['마지막 각도를 계속 유지','90도 중립으로 돌아감','꺼짐'],1,'안전을 위해 중립으로 돌아갑니다.']],
+[['공정한 비교를 위해 평가 중 하면 안 되는 것은?',['같은 코스에서 비교','다시 학습하기','중단 기록 빼기'],1,'평가 도중 모델이 바뀌면 같은 조건이 아닙니다.'],['피벗 값 필드 score를 무엇으로 바꾸나요?',['합계','개수','평균'],2,'게임 수가 달라도 비교할 수 있게 평균을 씁니다.'],['completed=0 기록은?',['분석에서 제외','점수가 낮으니 두 번 넣기','원자료에서 삭제'],0,'분석에서는 빼되, 원자료는 지우지 않고 보존합니다.']]];
+document.querySelectorAll('.quiz').forEach(box=>{const qs=Q[+box.dataset.q];box.innerHTML='<h4>스스로 확인</h4>'+qs.map((x,i)=>`<div class="qi" data-i="${i}"><p>${i+1}. ${x[0]}</p><div class="row">${x[1].map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" aria-live="polite"></div></div>`).join('');
+box.addEventListener('click',e=>{const b=e.target.closest('button[data-j]');if(!b)return;const it=b.closest('.qi'),x=qs[+it.dataset.i],j=+b.dataset.j;it.querySelectorAll('button').forEach(z=>z.classList.remove('right','wrong'));b.classList.add(j===x[2]?'right':'wrong');it.querySelector('.fb').textContent=(j===x[2]?'맞아요. ':'다시 생각해 봐요. ')+x[3];});});
+
+/* 체크리스트 */
+const C=['보드의 L LED를 찾고 delay 값을 바꿔 업로드했다','.ino는 IDE, HTML은 Chrome에서 연다는 것을 구별한다','서보 3개를 90도로 맞춘 뒤 전원을 끄고 조립했다','상판이 수평에 가깝고 연결부가 걸리지 않는다','부저로 660 Hz와 440 Hz를 구별해 들었다','네오픽셀 0~3번 색을 확인하고 하나를 바꿨다','GameController를 올리고 게임에서 UNO 연결에 성공했다','개별 모터 ±2도 시험을 통과했다','코스 1, 2에서 예시를 모아 AI를 학습시켰다','k-NN이 가까운 예시 5개로 투표한다는 것을 설명할 수 있다','코스 42·43·44에서 keyboard와 ai를 한 번씩 완료했다','CSV를 엑셀로 가져와 피벗과 그래프를 만들었다','결과와 이유를 연결해 결론 한 문단을 썼다'];
+let saved=[];try{saved=JSON.parse(localStorage.getItem('aipilot-chk')||'[]');}catch(e){}
+$('chk').innerHTML=C.map((t,i)=>`<li><label><input type="checkbox" id="c${i}" ${saved.includes(i)?'checked':''}><span>${t}</span></label></li>`).join('');
+const upC=()=>{const on=C.map((_,i)=>$('c'+i).checked?i:-1).filter(i=>i>=0);$('progBar').style.width=(on.length/C.length*100)+'%';try{localStorage.setItem('aipilot-chk',JSON.stringify(on));}catch(e){}};
+$('chk').addEventListener('change',upC);upC();
+
+/* 용어 */
+const G=[['AIoT','AI(인공지능)와 IoT(사물인터넷)를 합친 것. 데이터로 판단하고 장치를 움직임'],['아두이노 UNO R3','작은 마이크로컨트롤러 보드. 프로그램을 넣으면 핀으로 장치를 제어'],['스케치','아두이노 프로그램. 확장자 .ino'],['업로드','노트북에서 만든 스케치를 UNO에 저장하는 것'],['핀','부품 선을 꽂는 구멍. 번호로 코드와 연결'],['HIGH / LOW','핀에 전기를 보냄(켜짐) / 안 보냄(꺼짐)'],['GND','전기의 기준점(0V). 모든 장치가 공유해야 함'],['ms','밀리초. 1000 ms = 1초'],['라이브러리','미리 만들어 둔 기능 묶음. #include로 불러옴'],['배열','같은 종류 값 여러 개를 번호로 담는 상자. 번호는 0부터'],['액추에이터','명령을 받아 움직이거나 빛·소리를 내는 출력 장치'],['서보모터','지정한 각도로 가서 멈추는 모터. 이 교구는 SG90 3개'],['혼','서보 축에 끼우는 작은 팔. 연결봉과 이어짐'],['주파수(Hz)','1초에 떨리는 횟수. 높을수록 높은 소리'],['RGB','빨강·초록·파랑 빛을 0~255로 섞어 색을 만드는 방식'],['시리얼 통신','USB 선으로 글자를 한 개씩 주고받는 방법'],['baud','통신 속도. 이 수업은 9600'],['포트(COM)','노트북이 UNO를 부르는 연결 이름'],['정규화','값의 범위를 비슷하게 맞춰 비교하기 쉽게 만드는 것'],['k-NN','가장 가까운 k개 예시의 다수결로 답을 고르는 머신러닝 방법'],['학습 데이터','AI가 배우는 예시. 이 수업에선 내 조종 기록'],['CSV','쉼표로 값을 나눈 텍스트 표 파일. 엑셀로 열 수 있음'],['피벗 테이블','기준별로 묶어 평균·합계를 자동 계산하는 엑셀 표'],['바이브코딩','원하는 기능을 말로 설명해 AI 도구와 함께 코드를 만드는 방식']];
+document.querySelector('#gloss tbody').innerHTML=G.map(g=>`<tr><td><b>${g[0]}</b></td><td>${g[1]}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
