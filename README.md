@@ -29,12 +29,6 @@ AIoTSim/                 ← 저장소 맨 위
 | AI 파일럿 시작하기 | `https://playscript9-code.github.io/AIoTSim/ai-pilot/` |
 | AI 파일럿 게임 | `https://playscript9-code.github.io/AIoTSim/ai-pilot/game.html` |
 
-## 배포 방법
-
-1. GitHub에서 새 저장소 `AIoTSim`을 Public으로 만듭니다.
-2. 이 폴더의 내용 전체(`.nojekyll` 포함)를 저장소 맨 위에 올립니다.
-3. 저장소 Settings → Pages → Branch를 `main`, 폴더를 `/ (root)`로 정하고 Save.
-4. 1~2분 뒤 위 주소로 접속해 확인합니다.
 
 ## 새 프로젝트 추가
 
@@ -54,10 +48,4 @@ AIoTSim/
 2. 맨 위 `index.html`(트레이닝 교실)의 「실습 페이지와 내려받기」 칸이나 위쪽 링크 줄에 새 폴더로 가는 링크를 추가합니다. 예: `<a href="data-analysis/index.html">데이터 분석</a>`
 3. 폴더 안의 링크는 상대 경로(`game.html`, `sketches/…`)로 써서 다른 폴더와 섞이지 않게 합니다.
 
-## 교육회사 실습 파일로 바꿀 때
 
-`ai-pilot/game.html`과 `ai-pilot/sketches/GameController/GameController.ino`를 교육회사 파일로 바꿉니다. 파일 이름은 그대로 두거나, 바꾼다면 맨 위 `index.html`과 `ai-pilot/index.html`, `ai-pilot/game.html`의 링크도 함께 고칩니다. 교육회사 게임의 색상 모드 번호가 다르면 트레이닝 교실 4차시 표와 명령 해독기도 맞춥니다.
-
-## 올리지 않는 것
-
-교육회사 교안 PDF/PPTX, 엠블록 파일 등 원본 수업 자료는 공개 저장소에 올리지 않습니다.
